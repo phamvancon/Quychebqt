@@ -23,9 +23,9 @@
         .card-anim { transition: all 0.3s ease; }
         .card-anim:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
         
-        #chat-messages::-webkit-scrollbar { width: 4px; }
-        #chat-messages::-webkit-scrollbar-track { background: transparent; }
-        #chat-messages::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        #chat-messages::-webkit-scrollbar, #ai-chat-body::-webkit-scrollbar { width: 4px; }
+        #chat-messages::-webkit-scrollbar-track, #ai-chat-body::-webkit-scrollbar-track { background: transparent; }
+        #chat-messages::-webkit-scrollbar-thumb, #ai-chat-body::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
 
         .zoom-dark { background-color: #0f172a; }
         .chat-bubble-me {
@@ -38,42 +38,28 @@
             color: #f1f5f9;
             border-radius: 12px 12px 12px 2px;
         }
-        .live-pulse {
-            animation: pulse-red 1.5s infinite;
+        .chat-bubble-ai {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px 12px 12px 2px;
         }
-        @keyframes pulse-red {
-            0% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.98); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        #local-video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 1.5rem;
-            background: #000;
-        }
-        .mirror-mode {
-            transform: scaleX(-1);
-        }
-        .shake-anim {
-            animation: shake 0.4s ease-in-out;
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            75% { transform: translateX(8px); }
-        }
-        #app-loader {
-            position: fixed;
-            inset: 0;
-            background: white;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.5s;
-        }
+        .live-pulse { animation: pulse-red 1.5s infinite; }
+        @keyframes pulse-red { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        #local-video { width: 100%; height: 100%; object-fit: contain; border-radius: 1.5rem; background: #000; }
+        .mirror-mode { transform: scaleX(-1); }
+        .shake-anim { animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        #app-loader { position: fixed; inset: 0; background: white; z-index: 1000; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s; }
+        
+        #ai-chatbot-ui { position: fixed; bottom: 24px; left: 24px; z-index: 100; width: 350px; max-width: calc(100vw - 48px); display: flex; flex-direction: column; pointer-events: none; }
+        #ai-chat-window { background: white; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); display: none; flex-direction: column; height: 450px; border: 1px solid #e2e8f0; pointer-events: auto; overflow: hidden; margin-bottom: 12px; }
+        #ai-chat-trigger { width: 56px; height: 56px; border-radius: 28px; background: #0f172a; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); pointer-events: auto; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        #ai-chat-trigger:hover { transform: scale(1.1) rotate(10deg); background: #0068ff; }
+        .typing-dot { width: 6px; height: 6px; background: #cbd5e1; border-radius: 50%; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
     </style>
 </head>
 <body class="transition-colors duration-500">
@@ -81,7 +67,47 @@
     <div id="app-loader">
         <div class="flex flex-col items-center gap-4">
             <div class="w-12 h-12 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center text-center">Đang kết nối Ecohome...</p>
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Khởi tạo hệ thống...</p>
+        </div>
+    </div>
+
+    <!-- AI Chatbot UI -->
+    <div id="ai-chatbot-ui">
+        <div id="ai-chat-window" class="flex flex-col animate-in slide-in-from-bottom-5 duration-300">
+            <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black uppercase tracking-widest">AI Ecohome</h4>
+                        <p class="text-[8px] text-green-400 font-bold uppercase">Luôn trực tuyến</p>
+                    </div>
+                </div>
+                <button id="ai-chat-close" class="text-slate-400 hover:text-white transition p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="ai-chat-body" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+                <div class="flex flex-col items-start">
+                    <div class="chat-bubble-ai px-4 py-2.5 text-xs shadow-sm">
+                        Xin chào! Tôi là Trợ lý AI của Ecohome Nhơn Bình. Bạn cần tôi hỗ trợ thông tin gì về chung cư không ạ?
+                    </div>
+                </div>
+            </div>
+            <div id="ai-typing-indicator" class="px-4 py-2 hidden bg-white">
+                <div class="flex gap-1 items-center">
+                    <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                </div>
+            </div>
+            <div class="p-3 border-t border-slate-100 flex gap-2 bg-white">
+                <input type="text" id="ai-chat-input" placeholder="Hỏi AI bất cứ điều gì..." 
+                       class="flex-1 px-4 py-2 bg-slate-100 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                <button id="btn-send-ai" class="w-9 h-9 bg-slate-900 text-white rounded-xl flex items-center justify-center hover:bg-blue-600 active:scale-90 transition-all">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        <div id="ai-chat-trigger" title="Hỏi Trợ lý AI">
+            <i data-lucide="bot" class="w-7 h-7"></i>
         </div>
     </div>
 
@@ -91,23 +117,19 @@
             <div class="w-20 h-20 zalo-blue rounded-3xl flex items-center justify-center text-white mx-auto mb-6 shadow-2xl">
                 <i data-lucide="shield-check" class="w-10 h-10"></i>
             </div>
-            <h2 class="text-2xl font-black mb-1 tracking-tighter text-slate-900 text-center text-center">Quản Trị Ecohome</h2>
-            <p class="text-slate-500 text-[10px] mb-8 font-bold uppercase tracking-widest leading-loose text-center text-center">Xác thực để mở bảng điều khiển</p>
+            <h2 class="text-2xl font-black mb-1 tracking-tighter text-slate-900 text-center">Ecohome Nhơn Bình</h2>
+            <p class="text-slate-500 text-[10px] mb-8 font-bold uppercase tracking-widest leading-loose">Hệ thống quản trị cư dân</p>
             
             <div class="relative mb-4">
-                <input type="password" id="admin-pin" placeholder="Nhập mã PIN" autocomplete="off"
+                <input type="password" id="admin-pin" placeholder="Mã PIN" autocomplete="off"
                        class="w-full text-center text-2xl p-4 bg-slate-50 border-2 border-slate-100 rounded-3xl focus:border-blue-500 focus:bg-white outline-none transition-all shadow-inner">
                 <button type="button" id="toggle-pin-view" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
                     <i data-lucide="eye" id="pin-icon" class="w-5 h-5"></i>
                 </button>
             </div>
-            
-            <div id="login-error" class="text-red-500 text-[10px] font-bold mb-4 hidden tracking-widest text-center uppercase italic text-center text-center">Mã PIN chưa chính xác</div>
-            
-            <button id="btn-login-confirm" class="w-full zalo-blue text-white py-4 rounded-[1.5rem] font-bold shadow-xl hover:opacity-90 active:scale-95 transition-all mb-4 text-sm tracking-widest">
-                ĐĂNG NHẬP ADMIN
-            </button>
-            <button id="btn-bypass" class="text-slate-400 text-[10px] font-bold hover:text-blue-500 underline uppercase tracking-tighter transition text-center w-full text-center">Xem với tư cách cư dân</button>
+            <div id="login-error" class="text-red-500 text-[10px] font-bold mb-4 hidden tracking-widest uppercase italic">Mã PIN không đúng</div>
+            <button id="btn-login-confirm" class="w-full zalo-blue text-white py-4 rounded-[1.5rem] font-bold shadow-xl hover:opacity-90 active:scale-95 transition-all mb-4 text-sm tracking-widest">ĐĂNG NHẬP</button>
+            <button id="btn-bypass" class="text-slate-400 text-[10px] font-bold hover:text-blue-500 underline uppercase tracking-tighter transition w-full">Truy cập quyền cư dân</button>
         </div>
     </div>
 
@@ -115,46 +137,44 @@
     <div id="admin-status-bar" class="hidden bg-slate-900 text-white py-2 px-6 flex flex-wrap justify-between items-center text-[10px] font-bold tracking-widest sticky top-0 z-[110] shadow-2xl gap-3">
         <div class="flex items-center gap-3">
             <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_#22c55e]"></div>
-            QUẢN TRỊ VIÊN ĐANG ONLINE
+            ADMIN MODE ONLINE
         </div>
         <div class="flex gap-4">
-            <button id="btn-popout-admin" class="bg-blue-600 px-3 py-1.5 rounded-lg text-white hover:bg-blue-500 transition flex items-center gap-1.5 shadow-lg">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> MỞ TRANG LIVE RIÊNG
-            </button>
-            <button id="btn-toggle-settings" class="hover:text-blue-400 flex items-center gap-1.5 transition">
-                <i data-lucide="settings" class="w-3.5 h-3.5"></i> CẤU HÌNH DATA
-            </button>
-            <button onclick="location.reload()" class="hover:text-red-400 flex items-center gap-1.5 transition">
-                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> THOÁT
-            </button>
+            <button id="btn-popout-admin" class="bg-blue-600 px-3 py-1.5 rounded-lg text-white hover:bg-blue-500 transition flex items-center gap-1.5 shadow-lg"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> MỞ TRANG LIVE RIÊNG</button>
+            <button id="btn-toggle-settings" class="hover:text-blue-400 flex items-center gap-1.5 transition"><i data-lucide="settings" class="w-3.5 h-3.5"></i> CẤU HÌNH</button>
+            <button onclick="location.reload()" class="hover:text-red-400 flex items-center gap-1.5 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> THOÁT</button>
         </div>
     </div>
 
-    <!-- Settings Modal -->
+    <!-- Settings Modal (Nâng cấp nạp kiến thức AI) -->
     <div id="settings-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
         <div class="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl border border-slate-100 my-auto">
             <div class="flex items-center gap-3 mb-6">
                 <div class="p-2 bg-blue-50 rounded-xl text-blue-600"><i data-lucide="database"></i></div>
-                <h3 class="text-xl font-black text-slate-900">Cài đặt hệ thống</h3>
+                <h3 class="text-xl font-black text-slate-900">Cấu hình hệ thống</h3>
             </div>
             
-            <div class="space-y-4">
+            <div class="space-y-6">
                 <div>
                     <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Link Google Sheets (CSV)</label>
-                    <textarea id="sheet-url" rows="3" placeholder="https://docs.google.com/spreadsheets/..." 
-                           class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-blue-500 outline-none text-[10px] font-mono leading-relaxed mt-1"></textarea>
+                    <textarea id="sheet-url" rows="2" placeholder="Link CSV..." class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-blue-500 outline-none text-[10px] font-mono mt-1"></textarea>
+                </div>
+
+                <div class="p-5 bg-slate-900 rounded-2xl border border-slate-800">
+                    <h4 class="text-white text-[11px] font-black uppercase tracking-wider mb-4 flex items-center gap-2"><i data-lucide="upload-cloud" class="w-4 h-4 text-blue-400"></i> Nạp kiến thức cho AI</h4>
+                    <input type="file" id="ai-knowledge-file" class="hidden" accept=".txt,.csv,.json">
+                    <button onclick="document.getElementById('ai-knowledge-file').click()" class="w-full py-3 bg-slate-800 border border-slate-700 text-slate-300 rounded-xl text-[10px] font-bold hover:bg-slate-700 transition">CHỌN FILE HỒ SƠ (.txt, .csv)</button>
+                    <div id="upload-status" class="mt-2 text-[9px] text-blue-400 font-bold hidden uppercase tracking-widest">Đang tải lên...</div>
                 </div>
 
                 <div>
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Cấu hình Firebase (JSON)</label>
-                    <textarea id="firebase-config-input" rows="5" placeholder='{"apiKey": "...", "authDomain": "..."}' 
-                           class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-blue-500 outline-none text-[10px] font-mono leading-relaxed mt-1"></textarea>
-                    <p class="text-[9px] text-slate-400 italic mt-1 text-left">* Dán Firebase Config để ghi đè mặc định.</p>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Firebase JSON (Tùy chọn)</label>
+                    <textarea id="firebase-config-input" rows="3" placeholder='{"apiKey": "..."}' class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-blue-500 outline-none text-[10px] font-mono mt-1"></textarea>
                 </div>
             </div>
             
             <div class="flex gap-3 mt-8">
-                <button id="btn-save-settings" class="flex-1 zalo-blue text-white py-4 rounded-2xl font-bold shadow-lg hover:opacity-90">LƯU & ĐỒNG BỘ</button>
+                <button id="btn-save-settings" class="flex-1 zalo-blue text-white py-4 rounded-2xl font-bold shadow-lg hover:opacity-90">LƯU THAY ĐỔI</button>
                 <button id="btn-close-settings" class="flex-1 bg-slate-100 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">ĐÓNG</button>
             </div>
         </div>
@@ -162,82 +182,49 @@
 
     <!-- Main Content -->
     <main id="main-content" class="max-w-7xl mx-auto px-4 py-8 space-y-12 opacity-0 transition-opacity duration-700">
-        
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-center gap-6 pb-4 border-b border-slate-200">
-            <div class="flex items-center gap-4 text-center md:text-left text-center md:text-left text-center md:text-left text-center md:text-left">
-                <div class="w-14 h-14 zalo-blue rounded-2xl flex items-center justify-center text-white shadow-2xl mx-auto mx-auto mx-auto mx-auto">
-                    <i data-lucide="home" class="w-7 h-7"></i>
-                </div>
+        <header class="flex flex-col md:flex-row justify-between items-center gap-6 pb-4 border-b border-slate-200 text-center md:text-left">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 zalo-blue rounded-2xl flex items-center justify-center text-white shadow-2xl mx-auto"><i data-lucide="home" class="w-7 h-7"></i></div>
                 <div>
                     <h1 class="text-3xl font-black tracking-tighter text-slate-900">Ecohome <span class="zalo-text italic">Nhơn Bình</span></h1>
                     <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em]">Cổng thông tin cư dân chính thức</p>
                 </div>
             </div>
-            <a id="hero-group-link" href="https://zalo.me/g/bz81g86wvlwnefhmwbn0" target="_blank" class="zalo-blue text-white px-8 py-3.5 rounded-2xl text-[12px] font-black flex items-center gap-2 shadow-xl hover:scale-105 transition-all">
-                <i data-lucide="users" class="w-5 h-5"></i> THAM GIA GROUP CHÍNH
-            </a>
+            <a id="hero-group-link" href="https://zalo.me/g/bz81g86wvlwnefhmwbn0" target="_blank" class="zalo-blue text-white px-8 py-3.5 rounded-2xl text-[12px] font-black flex items-center gap-2 shadow-xl hover:scale-105 transition-all"><i data-lucide="users" class="w-5 h-5"></i> THAM GIA GROUP CHÍNH</a>
         </header>
 
-        <!-- LIVE STUDIO -->
         <section id="live-studio" class="max-w-7xl mx-auto">
             <div class="zoom-dark rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row h-auto lg:h-[650px] border border-slate-800">
                 <div class="flex-1 p-6 flex flex-col relative min-h-[400px]">
                     <div class="flex justify-between items-center mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full live-pulse">
-                                <span class="w-1.5 h-1.5 bg-white rounded-full"></span> LIVE
-                            </span>
+                            <span class="flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full live-pulse"><span class="w-1.5 h-1.5 bg-white rounded-full"></span> LIVE</span>
                             <span id="meeting-label" class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">Truyền hình cư dân</span>
                         </div>
                         <div class="text-slate-500 text-xs font-bold font-mono" id="current-time">00:00:00</div>
                     </div>
-                    
-                    <div id="video-container" class="flex-1 bg-slate-900 rounded-[2rem] flex flex-col items-center justify-center relative overflow-hidden shadow-inner border border-white/5">
-                        <div id="live-viewport" class="absolute inset-0 z-0 flex items-center justify-center w-full h-full">
+                    <div id="video-container" class="flex-1 bg-slate-900 rounded-[2rem] flex flex-col items-center justify-center relative overflow-hidden border border-white/5">
+                        <div id="live-viewport" class="absolute inset-0 z-0 flex items-center justify-center w-full h-full text-center">
                             <div id="video-placeholder" class="text-center p-10">
-                                <div class="w-24 h-24 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-8 border-2 border-slate-700 shadow-2xl text-center text-center text-center text-center">
-                                    <i data-lucide="video" class="w-10 h-10 text-slate-600 mx-auto mx-auto mx-auto mx-auto"></i>
-                                </div>
-                                <h3 id="meeting-title" class="text-slate-300 text-2xl font-black mb-3 text-center text-center text-center text-center">Đang chờ Admin...</h3>
-                                <p id="meeting-desc" class="text-slate-500 text-sm max-w-md mx-auto leading-relaxed italic text-center text-center text-center text-center">Màn hình họp trực tuyến sẽ hiển thị khi Admin bắt đầu chia sẻ.</p>
+                                <i data-lucide="video" class="w-10 h-10 text-slate-600 mx-auto mb-8"></i>
+                                <h3 id="meeting-title" class="text-slate-300 text-2xl font-black mb-3">Sẵn sàng Live...</h3>
+                                <p id="meeting-desc" class="text-slate-500 text-sm max-w-md mx-auto italic">Màn hình sẽ hiển thị khi Admin bắt đầu chia sẻ.</p>
                             </div>
                             <video id="local-video" class="hidden" autoplay playsinline muted></video>
                         </div>
-                        
-                        <a id="meeting-btn" href="#" target="_blank" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 bg-white text-slate-950 px-10 py-4 rounded-full text-xs font-black shadow-2xl hover:bg-slate-200 transition-all opacity-0 pointer-events-none translate-y-8">
-                            MỞ PHÒNG HỌP ZOOM/MEET <i data-lucide="external-link" class="ml-2 w-4 h-4"></i>
-                        </a>
+                        <a id="meeting-btn" href="#" target="_blank" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 bg-white text-slate-950 px-10 py-4 rounded-full text-xs font-black shadow-2xl hover:bg-slate-200 transition-all opacity-0 pointer-events-none translate-y-8">VÀO ZOOM/MEET <i data-lucide="external-link" class="ml-2 w-4 h-4"></i></a>
                     </div>
-                    
-                    <!-- Controls -->
                     <div class="mt-6 flex flex-wrap items-center justify-between gap-4 px-2">
                         <div class="flex items-center">
-                            <div class="flex -space-x-3" id="live-avatars-container">
-                                <img src="https://i.pravatar.cc/100?u=4" class="w-9 h-9 rounded-full border-2 border-slate-900 shadow-xl" alt="Member">
-                                <img src="https://i.pravatar.cc/100?u=5" class="w-9 h-9 rounded-full border-2 border-slate-900 shadow-xl" alt="Member">
-                            </div>
-                            <div id="live-online-count" class="ml-4 bg-slate-800 border-2 border-slate-900 px-3 py-1.5 rounded-full flex items-center justify-center text-[11px] text-white font-black shadow-lg">
-                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                                <span id="real-count-text">1</span> ĐANG XEM
-                            </div>
+                            <div class="flex -space-x-3"><img src="https://i.pravatar.cc/100?u=4" class="w-9 h-9 rounded-full border-2 border-slate-900 shadow-xl" alt="M"><img src="https://i.pravatar.cc/100?u=5" class="w-9 h-9 rounded-full border-2 border-slate-900 shadow-xl" alt="M"></div>
+                            <div id="live-online-count" class="ml-4 bg-slate-800 border-2 border-slate-900 px-3 py-1.5 rounded-full flex items-center text-[11px] text-white font-black"><span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span><span id="real-count-text">1</span> ĐANG XEM</div>
                         </div>
-                        
                         <div id="admin-camera-controls" class="hidden flex items-center gap-3">
-                            <button id="btn-camera" title="Bật/Tắt Camera" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700 active:scale-90">
-                                <i data-lucide="video-off" class="w-5 h-5"></i>
-                            </button>
-                            <button id="btn-mic" title="Bật/Tắt Mic" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700 active:scale-90">
-                                <i data-lucide="mic-off" class="w-5 h-5"></i>
-                            </button>
-                            <button id="btn-share-screen" title="Chia sẻ màn hình" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700 active:scale-90">
-                                <i data-lucide="monitor-up" class="w-5 h-5"></i>
-                            </button>
-                            <button id="btn-broadcast" class="px-5 h-10 bg-blue-600 text-white rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-blue-500 shadow-lg transition-all flex items-center gap-2 active:scale-95">
-                                <i data-lucide="play" class="w-4 h-4"></i> BẮT ĐẦU LIVE
-                            </button>
+                            <button id="btn-camera" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700"><i data-lucide="video-off" class="w-5 h-5"></i></button>
+                            <button id="btn-mic" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700"><i data-lucide="mic-off" class="w-5 h-5"></i></button>
+                            <button id="btn-share-screen" class="w-10 h-10 bg-slate-800 text-slate-400 rounded-xl hover:text-white transition-all flex items-center justify-center border border-slate-700"><i data-lucide="monitor-up" class="w-5 h-5"></i></button>
+                            <button id="btn-broadcast" class="px-5 h-10 bg-blue-600 text-white rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-blue-500 shadow-lg active:scale-95 transition-all">BẮT ĐẦU LIVE</button>
                         </div>
-                        
                         <div class="flex gap-2">
                             <button class="w-9 h-9 bg-slate-800/50 text-slate-500 rounded-xl flex items-center justify-center hover:text-white transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>
                             <button class="w-9 h-9 bg-slate-800/50 text-slate-500 rounded-xl flex items-center justify-center hover:text-white transition" onclick="toggleFullScreen()"><i data-lucide="maximize" class="w-4 h-4"></i></button>
@@ -245,45 +232,22 @@
                     </div>
                 </div>
 
-                <!-- Chat Sidebar -->
-                <div class="w-full lg:w-[420px] border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col h-[550px] lg:h-full bg-slate-900/60 backdrop-blur-xl">
+                <div class="w-full lg:w-[420px] border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col h-[500px] lg:h-full bg-slate-900/60 backdrop-blur-xl">
                     <div class="p-6 border-b border-slate-800 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="p-2 bg-blue-500/10 rounded-lg text-blue-500"><i data-lucide="message-square" class="w-4 h-4"></i></div>
-                            <h3 class="text-white text-xs font-black uppercase tracking-widest">Trò chuyện online</h3>
-                        </div>
-                        <span id="chat-count" class="text-[9px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-lg tracking-widest text-center text-center">0</span>
+                        <div class="flex items-center gap-3"><div class="p-2 bg-blue-500/10 rounded-lg text-blue-500"><i data-lucide="message-square" class="w-4 h-4"></i></div><h3 class="text-white text-xs font-black uppercase tracking-widest">Trò chuyện</h3></div>
+                        <span id="chat-count" class="text-[9px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-lg tracking-widest">0</span>
                     </div>
-
-                    <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6">
-                        <div class="flex justify-center py-20 text-slate-400 text-[10px] font-black uppercase tracking-widest italic animate-pulse text-center text-center">
-                            Đang kết nối...
-                        </div>
-                    </div>
-
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 text-center text-slate-400 text-xs italic">Kết nối...</div>
                     <div class="p-5 bg-slate-900 border-t border-slate-800">
-                        <div class="mb-4">
-                            <input type="text" id="user-nickname" placeholder="Tên hiển thị..." 
-                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-[11px] text-slate-200 outline-none focus:border-blue-500 font-bold transition-all">
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="text" id="chat-input" placeholder="Viết tin nhắn..." 
-                                   class="flex-1 bg-slate-800 border-none rounded-xl px-5 py-3 text-xs text-slate-200 outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-inner">
-                            <button id="btn-send-chat" class="w-12 h-12 zalo-blue text-white rounded-xl flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all">
-                                <i data-lucide="send" class="w-5 h-5"></i>
-                            </button>
-                        </div>
+                        <input type="text" id="user-nickname" placeholder="Tên hiển thị..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-[11px] text-slate-200 outline-none mb-3">
+                        <div class="flex gap-2"><input type="text" id="chat-input" placeholder="Viết tin nhắn..." class="flex-1 bg-slate-800 border-none rounded-xl px-5 py-3 text-xs text-slate-200 outline-none focus:ring-2 focus:ring-blue-600 transition-all"><button id="btn-send-chat" class="w-12 h-12 zalo-blue text-white rounded-xl flex items-center justify-center active:scale-90 transition-all shadow-lg"><i data-lucide="send" class="w-5 h-5"></i></button></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Notification Section -->
         <section id="events" class="pt-10">
-            <div class="flex items-center gap-3 mb-10">
-                <div class="w-1.5 h-8 zalo-blue rounded-full shadow-[0_0_10px_rgba(0,104,255,0.5)]"></div>
-                <h2 class="text-2xl font-black tracking-tighter uppercase text-slate-900">Thông báo cư dân</h2>
-            </div>
+            <div class="flex items-center gap-3 mb-10"><div class="w-1.5 h-8 zalo-blue rounded-full"></div><h2 class="text-2xl font-black tracking-tighter uppercase text-slate-900">Thông báo cư dân</h2></div>
             <div id="events-grid" class="grid md:grid-cols-3 gap-8"></div>
         </section>
         
@@ -293,400 +257,200 @@
             <div id="resources-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10"></div>
         </section>
 
-        <!-- FAQ & Team -->
         <div class="grid lg:grid-cols-2 gap-16 pt-10">
-            <section id="faq">
-                <h2 class="text-xl font-black mb-8 uppercase tracking-[0.2em] text-slate-400 italic text-center md:text-left text-center md:text-left">Hỏi đáp cư dân</h2>
-                <div id="faq-list" class="space-y-4"></div>
-            </section>
-            <section id="team">
-                <h2 class="text-xl font-black mb-8 uppercase tracking-[0.2em] text-slate-400 italic text-center md:text-left text-center md:text-left">Ban Quản Trị</h2>
-                <div id="team-grid" class="grid sm:grid-cols-2 gap-8 text-center md:text-left text-center md:text-left"></div>
-            </section>
+            <section id="faq"><h2 class="text-xl font-black mb-8 uppercase tracking-[0.2em] text-slate-400 italic text-center md:text-left">Hỏi đáp cư dân</h2><div id="faq-list" class="space-y-4"></div></section>
+            <section id="team"><h2 class="text-xl font-black mb-8 uppercase tracking-[0.2em] text-slate-400 italic text-center md:text-left">Ban Quản Trị</h2><div id="team-grid" class="grid sm:grid-cols-2 gap-8 text-center md:text-left"></div></section>
         </div>
     </main>
 
-    <!-- Global Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, setDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, setDoc, doc, onSnapshot, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // CẤU HÌNH FIREBASE
-        const firebaseConfig = { 
-            apiKey : "AIzaSyDBUVcplsEY79RkAyqVw3QVd4YI5zb2alQ" , 
-            authDomain : "eco-chatlive.firebaseapp.com" , 
-            projectId : "eco-chatlive" , 
-            storageBucket : "eco-chatlive.firebasestorage.app" , 
-            messagingSenderId : "498040518602" , 
-            appId : "1:498040518602:web:4ad7dd98907e78f2630133" , 
-            measurementId : "G-R7ZZG0FQJ3" 
-        };
-
+        const firebaseConfig = { apiKey : "AIzaSyDBUVcplsEY79RkAyqVw3QVd4YI5zb2alQ" , authDomain : "eco-chatlive.firebaseapp.com" , projectId : "eco-chatlive" , storageBucket : "eco-chatlive.firebasestorage.app" , messagingSenderId : "498040518602" , appId : "1:498040518602:web:4ad7dd98907e78f2630133" };
         const ADMIN_PIN = "215151365"; 
         const DEFAULT_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTkFqCn6PiS7aQk1tLGCIO1f7Q1AHhvmRS-hminsP_ZZJqczgpLhSw7mbk9Yjo5fY2wgxR8kY5L9f42/pub?output=csv";
-        
         const safeGet = (k) => { try { return localStorage.getItem(k); } catch(e) { return null; } };
         const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
 
         let DATA_URL = safeGet('zalo_hub_sheet_url') || DEFAULT_SHEET;
         let CUSTOM_FIREBASE = safeGet('zalo_hub_fb_config');
-        let currentUser = null;
-        let localStream = null;
-        let isSharingScreen = false;
-        let db, auth, appId;
+        let currentUser = null, localStream = null, isSharingScreen = false, db, auth, appId;
 
         const initFirebase = () => {
             try {
                 let config = firebaseConfig;
-                if (CUSTOM_FIREBASE) {
-                    try { config = JSON.parse(CUSTOM_FIREBASE); } catch(e) { console.error("Lỗi JSON Firebase"); }
-                }
+                if (CUSTOM_FIREBASE) { try { config = JSON.parse(CUSTOM_FIREBASE); } catch(e) {} }
                 const app = initializeApp(config);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                appId = config.projectId || 'eco-chatlive';
+                auth = getAuth(app); db = getFirestore(app); appId = config.projectId || 'eco-chatlive';
                 return true;
-            } catch (e) {
-                console.error("Firebase Init Error:", e);
-                return false;
-            }
+            } catch (e) { return false; }
         };
-
-        async function performAuth() {
-            if (!auth) return;
-            try { await signInAnonymously(auth); } catch (err) { console.error("Auth Error:", err); }
-        }
 
         const startSync = () => {
             if (initFirebase()) {
-                performAuth();
-                onAuthStateChanged(auth, (user) => {
-                    currentUser = user;
-                    if (user) {
-                        listenToChat();
-                        startPresence();
-                    }
-                });
+                signInAnonymously(auth).catch(e => {});
+                onAuthStateChanged(auth, (u) => { currentUser = u; if (u) { listenToChat(); startPresence(); } });
             }
         };
 
-        // --- PRESENCE LOGIC ---
         async function startPresence() {
             if (!currentUser || !db) return;
-            const updateOnlineStatus = async () => {
-                try {
-                    const presenceDoc = doc(db, 'artifacts', appId, 'public', 'data', 'presence', currentUser.uid);
-                    await setDoc(presenceDoc, { lastActive: serverTimestamp(), uid: currentUser.uid });
-                } catch(e) {}
-            };
-            updateOnlineStatus();
-            setInterval(updateOnlineStatus, 30000);
-
-            const presenceCol = collection(db, 'artifacts', appId, 'public', 'data', 'presence');
-            onSnapshot(presenceCol, (snapshot) => {
-                const now = Math.floor(Date.now() / 1000);
-                let onlineCount = 0;
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    if (data.lastActive && (now - data.lastActive.seconds < 60)) { onlineCount++; }
-                });
-                const countEl = document.getElementById('real-count-text');
-                if (countEl) countEl.innerText = onlineCount > 0 ? onlineCount : 1;
+            const updateStatus = async () => { try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', currentUser.uid), { lastActive: serverTimestamp(), uid: currentUser.uid }); } catch(e) {} };
+            updateStatus(); setInterval(updateStatus, 30000);
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'presence'), (snap) => {
+                const now = Math.floor(Date.now() / 1000); let c = 0;
+                snap.forEach(d => { const dt = d.data(); if (dt.lastActive && (now - dt.lastActive.seconds < 60)) c++; });
+                document.getElementById('real-count-text').innerText = c || 1;
             });
         }
 
-        // --- CHAT LOGIC ---
         async function sendChatMessage() {
-            const input = document.getElementById('chat-input');
-            const nameInput = document.getElementById('user-nickname');
-            const text = input.value.trim();
-            const nickname = nameInput.value.trim() || "Cư dân Ecohome";
-            if (!text || !currentUser || !db) return;
-            try {
-                const chatCol = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-                await addDoc(chatCol, { text, sender: nickname, uid: currentUser.uid, timestamp: serverTimestamp() });
-                input.value = '';
-                safeSet('chat_nickname', nickname);
-            } catch (err) { console.error("Chat Send Error:", err); }
+            const input = document.getElementById('chat-input'), name = document.getElementById('user-nickname').value.trim() || "Cư dân";
+            const text = input.value.trim(); if (!text || !currentUser || !db) return;
+            try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), { text, sender: name, uid: currentUser.uid, timestamp: serverTimestamp() }); input.value = ''; safeSet('chat_nickname', name); } catch (err) {}
         }
 
         function listenToChat() {
             if (!currentUser || !db) return;
-            const chatCol = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-            onSnapshot(chatCol, (snapshot) => {
-                const messages = [];
-                snapshot.forEach(doc => messages.push({ id: doc.id, ...doc.data() }));
-                messages.sort((a, b) => (a.timestamp?.seconds || 0) - (b.timestamp?.seconds || 0));
-                const countEl = document.getElementById('chat-count');
-                if (countEl) countEl.innerText = messages.length;
-                renderMessages(messages.slice(-50));
-            }, (err) => console.error("Chat Sync Error:", err));
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), (snap) => {
+                const msgs = []; snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                msgs.sort((a, b) => (a.timestamp?.seconds || 0) - (b.timestamp?.seconds || 0));
+                document.getElementById('chat-count').innerText = msgs.length;
+                document.getElementById('chat-messages').innerHTML = msgs.slice(-50).map(m => `<div class="flex flex-col ${m.uid === currentUser?.uid ? 'items-end' : 'items-start'}"><span class="text-[9px] font-black text-slate-500 mb-1.5 px-1 uppercase tracking-tighter">${m.sender || 'Cư dân'}</span><div class="max-w-[85%] px-5 py-3 shadow-2xl text-xs leading-relaxed ${m.uid === currentUser?.uid ? 'chat-bubble-me' : 'chat-bubble-other'}">${m.text}</div></div>`).join('') || `<div class="text-center py-20 text-slate-700 text-[10px] font-black opacity-50 italic">Chưa có tin nhắn...</div>`;
+                document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+            });
         }
 
-        function renderMessages(messages) {
-            const container = document.getElementById('chat-messages');
-            if (!container) return;
-            if (messages.length === 0) {
-                container.innerHTML = `<div class="text-center py-20 text-slate-700 text-[10px] font-black uppercase tracking-widest opacity-50 italic">Sẵn sàng trò chuyện...</div>`;
-                return;
-            }
-            container.innerHTML = messages.map(msg => {
-                const isMe = msg.uid === currentUser?.uid;
-                return `
-                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        <span class="text-[9px] font-black text-slate-500 mb-1.5 px-1 uppercase tracking-tighter">${msg.sender || 'Cư dân'}</span>
-                        <div class="max-w-[85%] px-5 py-3 shadow-2xl text-xs leading-relaxed ${isMe ? 'chat-bubble-me' : 'chat-bubble-other'}">
-                            ${msg.text}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            container.scrollTop = container.scrollHeight;
+        // --- GEMINI AI & KNOWLEDGE LOGIC ---
+        async function fetchAIKnowledge() {
+            if (!db) return "";
+            try {
+                const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'knowledge'));
+                let k = ""; snap.forEach(d => k += d.data().content + "\n");
+                return k;
+            } catch(e) { return ""; }
         }
 
-        // --- MEDIA LOGIC ---
-        async function toggleCamera() {
-            if (isSharingScreen) stopLocalStream();
-            const videoElement = document.getElementById('local-video');
-            const placeholder = document.getElementById('video-placeholder');
-            const btn = document.getElementById('btn-camera');
-            if (!localStream) {
+        async function askGemini(prompt, retryCount = 0) {
+            const apiKey = ""; // Trình duyệt tự gán
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const knowledge = await fetchAIKnowledge();
+            const sys = `Bạn là Trợ lý AI của Ecohome Nhơn Bình. Hãy dùng kiến thức sau: ${knowledge}. Hãy trả lời lễ phép, thân thiện và ngắn gọn.`;
+            try {
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: sys }] } }) });
+                if (!res.ok) throw new Error();
+                const json = await res.json(); return json.candidates?.[0]?.content?.parts?.[0]?.text || "Tôi chưa rõ ý bạn.";
+            } catch (e) { if (retryCount < 3) return askGemini(prompt, retryCount + 1); return "Kết nối AI gián đoạn."; }
+        }
+
+        async function handleAISend(p) {
+            const input = document.getElementById('ai-chat-input'), text = p || input.value.trim();
+            const body = document.getElementById('ai-chat-body'), ind = document.getElementById('ai-typing-indicator');
+            if (!text) return;
+            body.insertAdjacentHTML('beforeend', `<div class="flex flex-col items-end animate-in fade-in duration-300"><div class="chat-bubble-me px-4 py-2.5 text-xs shadow-sm">${text}</div></div>`);
+            input.value = ''; body.scrollTop = body.scrollHeight; ind.classList.remove('hidden');
+            const reply = await askGemini(text); ind.classList.add('hidden');
+            body.insertAdjacentHTML('beforeend', `<div class="flex flex-col items-start animate-in slide-in-from-left-2 duration-300"><div class="chat-bubble-ai px-4 py-2.5 text-xs shadow-sm">${reply}</div></div>`);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        // --- UPLOAD HỒ SƠ ---
+        async function handleKnowledgeUpload(e) {
+            const file = e.target.files[0]; if (!file || !db) return;
+            const status = document.getElementById('upload-status'); status.classList.remove('hidden'); status.innerText = "Đang nạp kiến thức...";
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                const content = ev.target.result;
+                try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'knowledge'), { content, filename: file.name, timestamp: serverTimestamp() }); status.innerText = "NẠP KIẾN THỨC THÀNH CÔNG!"; setTimeout(() => status.classList.add('hidden'), 3000); } catch(e) { status.innerText = "LỖI TẢI LÊN!"; }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- UI & MEDIA LOGIC ---
+        async function toggleMedia(type) {
+            const vid = document.getElementById('local-video'), pl = document.getElementById('video-placeholder'), btn = document.getElementById(`btn-${type === 'camera' ? 'camera' : 'share-screen'}`);
+            if (isSharingScreen && type === 'camera') stopLocal();
+            if (!localStream || (type === 'share' && !isSharingScreen)) {
                 try {
-                    localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
-                    videoElement.srcObject = localStream;
-                    videoElement.classList.add('mirror-mode');
-                    videoElement.classList.remove('hidden');
-                    placeholder.classList.add('hidden');
-                    btn.classList.add('bg-blue-600', 'text-white');
-                    btn.innerHTML = '<i data-lucide="video"></i>';
-                    lucide.createIcons();
-                } catch (err) { alert("Cấp quyền Camera/Micro để sử dụng."); }
-            } else { stopLocalStream(); btn.innerHTML = '<i data-lucide="video-off"></i>'; lucide.createIcons(); }
+                    localStream = type === 'camera' ? await navigator.mediaDevices.getUserMedia({ video: true, audio: true }) : await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    isSharingScreen = type === 'share'; vid.srcObject = localStream; vid.classList.toggle('mirror-mode', type === 'camera'); vid.classList.remove('hidden'); pl.classList.add('hidden');
+                    btn.classList.add('bg-blue-600', 'text-white'); lucide.createIcons();
+                    if (type === 'share') localStream.getVideoTracks()[0].onended = () => stopLocal();
+                } catch (e) { alert("Lỗi truy cập thiết bị!"); }
+            } else stopLocal();
         }
 
-        async function toggleScreenShare() {
-            if (localStream && !isSharingScreen) stopLocalStream();
-            const videoElement = document.getElementById('local-video');
-            const placeholder = document.getElementById('video-placeholder');
-            const btn = document.getElementById('btn-share-screen');
-            if (!isSharingScreen) {
-                try {
-                    localStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: "always" }, audio: true });
-                    isSharingScreen = true;
-                    videoElement.srcObject = localStream;
-                    videoElement.classList.remove('mirror-mode', 'hidden');
-                    placeholder.classList.add('hidden');
-                    btn.classList.add('bg-blue-600', 'text-white');
-                    btn.innerHTML = '<i data-lucide="monitor-off"></i>';
-                    lucide.createIcons();
-                    localStream.getVideoTracks()[0].onended = () => stopScreenShare();
-                } catch (err) {
-                    if (err.name === 'NotAllowedError') alert("Bấm 'MỞ TRANG LIVE RIÊNG' để chia sẻ màn hình.");
-                }
-            } else { stopScreenShare(); }
-        }
-
-        function stopLocalStream() {
-            if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
-            document.getElementById('local-video').classList.add('hidden');
-            document.getElementById('video-placeholder').classList.remove('hidden');
-            document.getElementById('btn-camera').classList.remove('bg-blue-600', 'text-white');
-            document.getElementById('btn-share-screen').classList.remove('bg-blue-600', 'text-white');
-            isSharingScreen = false;
-        }
-
-        function stopScreenShare() { stopLocalStream(); document.getElementById('btn-share-screen').innerHTML = '<i data-lucide="monitor-up"></i>'; lucide.createIcons(); }
-
-        function toggleMic() {
-            if (localStream) {
-                const audioTrack = localStream.getAudioTracks()[0];
-                if (audioTrack) {
-                    audioTrack.enabled = !audioTrack.enabled;
-                    const btn = document.getElementById('btn-mic');
-                    btn.innerHTML = audioTrack.enabled ? '<i data-lucide="mic"></i>' : '<i data-lucide="mic-off"></i>';
-                    btn.classList.toggle('bg-blue-600', audioTrack.enabled);
-                    btn.classList.toggle('text-white', audioTrack.enabled);
-                    lucide.createIcons();
-                }
-            }
-        }
+        function stopLocal() { if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } document.getElementById('local-video').classList.add('hidden'); document.getElementById('video-placeholder').classList.remove('hidden'); document.querySelectorAll('#btn-camera, #btn-share-screen').forEach(b => b.classList.remove('bg-blue-600', 'text-white')); isSharingScreen = false; }
 
         function startBroadcast() {
-            const btn = document.getElementById('btn-broadcast');
-            const label = document.getElementById('meeting-label');
-            if (btn.innerText.includes("BẮT ĐẦU")) {
-                btn.innerText = "DỪNG LIVE";
-                btn.classList.replace('bg-blue-600', 'bg-red-600');
-                label.innerText = isSharingScreen ? "ĐANG CHIA SẺ MÀN HÌNH" : "ĐANG PHÁT TRỰC TIẾP";
-                label.classList.add('text-red-500');
-            } else {
-                btn.innerText = "BẮT ĐẦU LIVE";
-                btn.classList.replace('bg-red-600', 'bg-blue-600');
-                label.innerText = "Truyền hình cư dân";
-                label.classList.remove('text-red-500');
-            }
-            lucide.createIcons();
+            const btn = document.getElementById('btn-broadcast'), label = document.getElementById('meeting-label');
+            const isActive = btn.innerText.includes("BẮT ĐẦU");
+            btn.innerText = isActive ? "DỪNG LIVE" : "BẮT ĐẦU LIVE"; btn.classList.toggle('bg-blue-600', !isActive); btn.classList.toggle('bg-red-600', isActive);
+            label.innerText = isActive ? (isSharingScreen ? "ĐANG CHIA SẺ MÀN HÌNH" : "ĐANG PHÁT TRỰC TIẾP") : "Truyền hình cư dân"; label.classList.toggle('text-red-500', isActive);
         }
 
-        async function fetchAppData() {
+        async function fetchSheetData() {
             try {
-                const response = await fetch(DATA_URL);
-                const text = await response.text();
-                const rows = [];
-                const lines = text.split(/\r?\n/);
-                for (let line of lines) {
-                    if (!line.trim()) continue;
-                    const row = []; let curr = '', inQ = false;
-                    for (let i = 0; i < line.length; i++) {
-                        let c = line[i];
-                        if (c === '"') { if (inQ && line[i+1] === '"') { curr += '"'; i++; } else inQ = !inQ; }
-                        else if (c === ',' && !inQ) { row.push(curr.trim()); curr = ''; } else curr += c;
-                    }
-                    row.push(curr.trim()); rows.push(row);
-                }
+                const res = await fetch(DATA_URL); const text = await res.text(); const rows = [];
+                text.split(/\r?\n/).forEach(l => { if (!l.trim()) return; const r = []; let c = '', q = false; for (let i = 0; i < l.length; i++) { if (l[i] === '"') { if (q && l[i+1] === '"') { c += '"'; i++; } else q = !q; } else if (l[i] === ',' && !q) { r.push(c.trim()); c = ''; } else c += l[i]; } r.push(c.trim()); rows.push(r); });
                 if (rows.length > 1) {
                     const cat = { event: [], resource: [], faq: [], team: [], meeting: [] };
-                    rows.slice(1).forEach(r => {
-                        const type = r[0]?.toLowerCase().trim();
-                        if (cat[type]) cat[type].push({ title: r[1], sub: r[2], desc: r[3], extra: r[4] });
-                    });
-                    renderUI(cat);
+                    rows.slice(1).forEach(r => { const t = r[0]?.toLowerCase().trim(); if (cat[t]) cat[t].push({ title: r[1], sub: r[2], desc: r[3], extra: r[4] }); });
+                    renderAppUI(cat);
                 }
-            } catch (e) { console.error("Sheets Load Error:", e); }
+            } catch (e) {}
         }
 
-        function renderUI(cat) {
-            const mTitle = document.getElementById('meeting-title');
-            const mDesc = document.getElementById('meeting-desc');
-            const mBtn = document.getElementById('meeting-btn');
-            if (cat.meeting.length > 0) {
-                const m = cat.meeting[0];
-                if (mTitle) mTitle.innerText = m.title;
-                if (mDesc) mDesc.innerText = m.desc || "Họp cư dân trực tuyến.";
-                if (mBtn && m.extra && m.extra !== '#') { mBtn.href = m.extra; mBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-8'); }
-            }
+        function renderAppUI(cat) {
+            const m = cat.meeting[0]; if (m) { document.getElementById('meeting-title').innerText = m.title; document.getElementById('meeting-desc').innerText = m.desc || "Họp cư dân trực tuyến."; if (m.extra && m.extra !== '#') { const b = document.getElementById('meeting-btn'); b.href = m.extra; b.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-8'); } }
             document.getElementById('events-grid').innerHTML = cat.event.map(e => `
-                <div class="bg-white p-8 rounded-[3rem] card-anim border border-slate-200/40 shadow-sm flex flex-col h-full text-center">
-                    <div class="text-blue-600 font-black text-3xl mb-3 italic tracking-tighter text-center">${e.sub || ''}</div>
-                    <h4 class="font-bold text-xl mb-4 leading-tight text-slate-900 text-center text-center">${e.title || ''}</h4>
-                    <p class="text-slate-500 text-xs mb-8 flex-grow leading-relaxed line-clamp-4 text-center text-center text-center text-center">${e.desc || ''}</p>
-                    <a href="${e.extra || '#'}" target="_blank" class="text-[11px] font-black zalo-text uppercase tracking-[0.2em] flex items-center justify-center gap-2 group mt-auto transition-all text-center text-center text-center text-center">CHI TIẾT <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-2 text-center text-center text-center text-center text-center"></i></a>
-                </div>
-            `).join('');
-            document.getElementById('resources-grid').innerHTML = cat.resource.map(r => `
-                <div class="p-8 bg-white/5 border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-all cursor-pointer group">
-                    <div class="text-blue-500 text-[10px] font-black uppercase tracking-widest mb-3">${r.sub || 'Dữ liệu'}</div>
-                    <h4 class="font-bold text-base mb-6 leading-tight group-hover:text-blue-400 transition text-left text-left text-left text-left">${r.title || ''}</h4>
-                    <a href="${r.extra || '#'}" target="_blank" class="text-[10px] text-slate-400 flex justify-between items-center font-black group-hover:text-white transition text-center text-center text-center text-center text-center">TRUY CẬP <i data-lucide="external-link" class="w-4 h-4 text-center text-center text-center text-center text-center text-center"></i></a>
-                </div>
-            `).join('');
-            document.getElementById('faq-list').innerHTML = cat.faq.map(f => `
-                <details class="bg-white p-6 rounded-[2rem] border border-slate-200/40 group cursor-pointer shadow-sm hover:border-blue-300 transition text-left text-left text-left text-left">
-                    <summary class="font-bold text-base flex justify-between list-none items-center pr-3 text-slate-800">
-                        ${f.title || ''} <i data-lucide="chevron-down" class="w-5 h-5 text-slate-300 group-open:rotate-180 transition-transform text-center text-center text-center text-center text-center text-center text-center"></i>
-                    </summary>
-                    <div class="pt-5 text-slate-500 text-sm leading-relaxed border-t border-slate-50 mt-5 text-center text-center text-center text-center text-center text-center text-center">${f.sub || ''}</div>
-                </details>
-            `).join('');
-            document.getElementById('team-grid').innerHTML = cat.team.map(t => `
-                <div class="flex flex-col items-center gap-4 bg-white p-8 rounded-[3rem] border border-slate-200/40 card-anim shadow-sm text-center text-center text-center text-center text-center">
-                    <img src="${t.extra || 'https://i.pravatar.cc/150'}" class="w-20 h-20 rounded-[2rem] object-cover shadow-2xl mx-auto mx-auto mx-auto mx-auto mx-auto" alt="Admin">
-                    <div>
-                        <h4 class="font-black text-sm text-slate-900">${t.title || ''}</h4>
-                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-4">${t.sub || ''}</p>
-                        <a href="https://zalo.me/${t.desc || ''}" target="_blank" class="text-[10px] font-black zalo-text hover:underline flex items-center justify-center gap-1.5 text-center text-center text-center text-center text-center text-center text-center"><i data-lucide="message-square" class="w-3 h-3 text-center text-center text-center text-center text-center text-center text-center text-center"></i> NHẮN ZALO</a>
+                <div class="bg-white p-8 rounded-[3rem] card-anim border border-slate-200 shadow-sm flex flex-col h-full text-center">
+                    <div class="text-blue-600 font-black text-3xl mb-3 italic">${e.sub || ''}</div>
+                    <h4 class="font-bold text-xl mb-4 leading-tight">${e.title || ''}</h4>
+                    <p class="text-slate-500 text-xs mb-8 flex-grow line-clamp-4">${e.desc || ''}</p>
+                    <div class="flex flex-col gap-3 mt-auto">
+                        <a href="${e.extra || '#'}" target="_blank" class="text-[11px] font-black zalo-text uppercase tracking-widest flex items-center justify-center gap-2 group transition-all">CHI TIẾT <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-2 text-center"></i></a>
+                        <button onclick="window.openQuickAI('${e.title}')" class="bg-slate-900 text-white py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all flex items-center justify-center gap-2"><i data-lucide="bot" class="w-4 h-4"></i> HỎI TRỢ LÝ AI</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`).join('');
+            document.getElementById('resources-grid').innerHTML = cat.resource.map(r => `<div class="p-8 bg-white/5 border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-all cursor-pointer group text-center"><div class="text-blue-500 text-[10px] font-black uppercase mb-3 text-center">${r.sub || 'Dữ liệu'}</div><h4 class="font-bold text-base mb-6 leading-tight group-hover:text-blue-400 text-center">${r.title || ''}</h4><a href="${r.extra || '#'}" target="_blank" class="text-[10px] text-slate-400 flex justify-between items-center font-black group-hover:text-white transition text-center">TRUY CẬP <i data-lucide="external-link" class="w-4 h-4 text-center"></i></a></div>`).join('');
+            document.getElementById('faq-list').innerHTML = cat.faq.map(f => `<details class="bg-white p-6 rounded-[2rem] border border-slate-200 group cursor-pointer shadow-sm hover:border-blue-300 transition text-left"><summary class="font-bold text-base flex justify-between list-none items-center pr-3 text-slate-800 text-center">${f.title || ''} <i data-lucide="chevron-down" class="w-5 h-5 text-slate-300 group-open:rotate-180 transition-transform text-center"></i></summary><div class="pt-5 text-slate-500 text-sm leading-relaxed border-t border-slate-50 mt-5 text-center text-center">${f.sub || ''}</div></details>`).join('');
+            document.getElementById('team-grid').innerHTML = cat.team.map(t => `<div class="flex flex-col items-center gap-4 bg-white p-8 rounded-[3rem] border border-slate-200 card-anim shadow-sm text-center text-center"><img src="${t.extra || 'https://i.pravatar.cc/150'}" class="w-20 h-20 rounded-[2rem] object-cover shadow-2xl mx-auto mx-auto" alt="A"><div><h4 class="font-black text-sm text-slate-900 text-center text-center">${t.title || ''}</h4><p class="text-[10px] text-slate-400 font-bold uppercase mb-4 text-center text-center text-center">${t.sub || ''}</p><a href="https://zalo.me/${t.desc || ''}" target="_blank" class="text-[10px] font-black zalo-text hover:underline flex items-center justify-center gap-1.5 text-center text-center"><i data-lucide="message-square" class="w-3 h-3 text-center"></i> NHẮN ZALO</a></div></div>`).join('');
             lucide.createIcons();
         }
 
-        const setupApp = () => {
+        window.openQuickAI = (topic) => { window.openAIChat(); handleAISend(`Tôi muốn hỏi về thông báo: ${topic}`); };
+        window.openAIChat = () => { document.getElementById('ai-chat-window').style.display = 'flex'; document.getElementById('ai-chat-trigger').style.display = 'none'; document.getElementById('ai-chat-input').focus(); };
+
+        const setup = () => {
             lucide.createIcons(); startSync();
-            const loader = document.getElementById('app-loader');
-            const loginOverlay = document.getElementById('login-overlay');
-            const loginCard = document.getElementById('login-card');
-            const pinInput = document.getElementById('admin-pin');
-            const errorMsg = document.getElementById('login-error');
-            
-            const handleLogin = () => {
-                const pinVal = String(pinInput.value || "").replace(/\D/g, ''); // CHỈ GIỮ LẠI SỐ
-                if (pinVal === ADMIN_PIN) {
-                    loginOverlay.classList.add('opacity-0', 'pointer-events-none');
-                    document.getElementById('admin-status-bar').classList.remove('hidden');
-                    document.getElementById('admin-camera-controls').classList.remove('hidden');
-                    document.getElementById('main-content').classList.remove('opacity-0');
-                    errorMsg.classList.add('hidden');
-                    fetchAppData();
-                } else {
-                    errorMsg.classList.remove('hidden');
-                    loginCard.classList.add('shake-anim');
-                    setTimeout(() => loginCard.classList.remove('shake-anim'), 400);
-                    pinInput.value = '';
-                    pinInput.focus();
-                }
-            };
-            
-            document.getElementById('btn-login-confirm').onclick = handleLogin;
-            pinInput.onkeypress = (e) => { if (e.key === 'Enter') handleLogin(); };
-            document.getElementById('btn-bypass').onclick = () => { 
-                loginOverlay.classList.add('opacity-0', 'pointer-events-none'); 
-                document.getElementById('main-content').classList.remove('opacity-0'); 
-                fetchAppData(); 
-            };
-            
-            document.getElementById('toggle-pin-view').onclick = () => {
-                const type = pinInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                pinInput.setAttribute('type', type);
-                document.getElementById('pin-icon').setAttribute('data-lucide', type === 'password' ? 'eye' : 'eye-off');
-                lucide.createIcons();
-            };
-
-            document.getElementById('btn-popout-admin').onclick = () => {
-                const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
-                window.open(URL.createObjectURL(blob), '_blank');
-            };
-
-            document.getElementById('btn-toggle-settings').onclick = () => {
-                document.getElementById('settings-modal').classList.remove('hidden');
-                document.getElementById('sheet-url').value = DATA_URL;
-                document.getElementById('firebase-config-input').value = CUSTOM_FIREBASE || "";
-            };
+            const pin = document.getElementById('admin-pin'), overlay = document.getElementById('login-overlay');
+            const login = () => { if (String(pin.value).replace(/\D/g, '') === ADMIN_PIN) { overlay.classList.add('opacity-0', 'pointer-events-none'); document.getElementById('admin-status-bar').classList.remove('hidden'); document.getElementById('admin-camera-controls').classList.remove('hidden'); document.getElementById('main-content').classList.remove('opacity-0'); fetchSheetData(); } else { document.getElementById('login-error').classList.remove('hidden'); document.getElementById('login-card').classList.add('shake-anim'); setTimeout(() => document.getElementById('login-card').classList.remove('shake-anim'), 400); pin.value = ''; } };
+            document.getElementById('btn-login-confirm').onclick = login; pin.onkeypress = (e) => { if (e.key === 'Enter') login(); };
+            document.getElementById('btn-bypass').onclick = () => { overlay.classList.add('opacity-0', 'pointer-events-none'); document.getElementById('main-content').classList.remove('opacity-0'); fetchSheetData(); };
+            document.getElementById('toggle-pin-view').onclick = () => { const t = pin.getAttribute('type') === 'password' ? 'text' : 'password'; pin.setAttribute('type', t); document.getElementById('pin-icon').setAttribute('data-lucide', t === 'password' ? 'eye' : 'eye-off'); lucide.createIcons(); };
+            document.getElementById('btn-popout-admin').onclick = () => { window.open(URL.createObjectURL(new Blob([document.documentElement.outerHTML], {type: 'text/html'})), '_blank'); };
+            document.getElementById('btn-toggle-settings').onclick = () => { document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('sheet-url').value = DATA_URL; document.getElementById('firebase-config-input').value = CUSTOM_FIREBASE || ""; };
             document.getElementById('btn-close-settings').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
-            document.getElementById('btn-save-settings').onclick = () => {
-                const sheetVal = document.getElementById('sheet-url').value.trim();
-                const fbVal = document.getElementById('firebase-config-input').value.trim();
-                if (sheetVal) safeSet('zalo_hub_sheet_url', sheetVal);
-                if (fbVal) safeSet('zalo_hub_fb_config', fbVal);
-                location.reload();
-            };
-
-            document.getElementById('btn-send-chat').onclick = sendChatMessage;
-            document.getElementById('chat-input').onkeypress = (e) => { if (e.key === 'Enter') sendChatMessage(); };
-            document.getElementById('btn-camera').onclick = toggleCamera;
-            document.getElementById('btn-mic').onclick = toggleMic;
-            document.getElementById('btn-share-screen').onclick = toggleScreenShare;
+            document.getElementById('btn-save-settings').onclick = () => { const s = document.getElementById('sheet-url').value.trim(), f = document.getElementById('firebase-config-input').value.trim(); if (s) safeSet('zalo_hub_sheet_url', s); if (f) safeSet('zalo_hub_fb_config', f); location.reload(); };
+            document.getElementById('btn-send-chat').onclick = sendChatMessage; document.getElementById('chat-input').onkeypress = (e) => { if (e.key === 'Enter') sendChatMessage(); };
+            document.getElementById('btn-camera').onclick = () => toggleMedia('camera');
+            document.getElementById('btn-mic').onclick = () => { if(localStream) { const t = localStream.getAudioTracks()[0]; t.enabled = !t.enabled; document.getElementById('btn-mic').classList.toggle('bg-blue-600', t.enabled); } };
+            document.getElementById('btn-share-screen').onclick = () => toggleMedia('share');
             document.getElementById('btn-broadcast').onclick = startBroadcast;
-            
-            setInterval(() => { 
-                const el = document.getElementById('current-time'); 
-                if (el) el.innerText = new Date().toTimeString().split(' ')[0]; 
-            }, 1000);
-            
-            setTimeout(() => { if (loader) { loader.style.opacity = '0'; setTimeout(() => loader.style.display='none', 500); } }, 800);
+            document.getElementById('ai-chat-trigger').onclick = window.openAIChat;
+            document.getElementById('ai-chat-close').onclick = () => { document.getElementById('ai-chat-window').style.display = 'none'; document.getElementById('ai-chat-trigger').style.display = 'flex'; };
+            document.getElementById('btn-send-ai').onclick = () => handleAISend();
+            document.getElementById('ai-chat-input').onkeypress = (e) => { if (e.key === 'Enter') handleAISend(); };
+            document.getElementById('ai-knowledge-file').onchange = handleKnowledgeUpload;
+            setInterval(() => { const el = document.getElementById('current-time'); if (el) el.innerText = new Date().toTimeString().split(' ')[0]; }, 1000);
+            setTimeout(() => { if (document.getElementById('app-loader')) { document.getElementById('app-loader').style.opacity = '0'; setTimeout(() => document.getElementById('app-loader').style.display='none', 500); } }, 800);
         };
-
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupApp);
-        else setupApp();
-
-        const savedNick = safeGet('chat_nickname');
-        if (savedNick) document.getElementById('user-nickname').value = savedNick;
-        window.toggleFullScreen = () => { 
-            const c = document.getElementById('video-container'); 
-            if (c.requestFullscreen) c.requestFullscreen(); 
-            else if (c.webkitRequestFullscreen) c.webkitRequestFullscreen(); 
-        }
+        document.addEventListener('DOMContentLoaded', setup);
+        const savedNick = safeGet('chat_nickname'); if (savedNick) { const ni = document.getElementById('user-nickname'); if(ni) ni.value = savedNick; }
+        window.toggleFullScreen = () => { const c = document.getElementById('video-container'); if (c.requestFullscreen) c.requestFullscreen(); else if (c.webkitRequestFullscreen) c.webkitRequestFullscreen(); }
     </script>
 </body>
 </html>
