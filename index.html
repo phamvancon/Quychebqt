@@ -860,149 +860,418 @@
                 id: 'tai_chinh',
                 order: 2,
                 version: '1.0',
-                shortTabTitle: 'Quy chế Thu Chi Tài chính',
-                tag: 'QUẢN LÝ QUỸ 2% • NGÂN SÁCH BQT • QUỸ AN SINH',
-                title: 'QUY CHẾ THU, CHI TÀI CHÍNH CỦA BAN QUẢN TRỊ CỤM NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH',
-                subtitle: 'Ban hành kèm theo Nghị quyết Hội nghị nhà chung cư.',
+                shortTabTitle: 'Quy chế Tài chính BQT',
+                tag: 'NHIỆM KỲ 2027 – 2030 • QUỸ 2% • VẬN HÀNH • QUỸ CỘNG ĐỒNG',
+                title: 'QUY CHẾ THU, CHI TÀI CHÍNH CỦA BAN QUẢN TRỊ NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH (NHIỆM KỲ 2027 – 2030)',
+                subtitle: 'Ban hành kèm theo Nghị quyết Hội nghị nhà chung cư số: ……/NQ-HNNCC ngày … tháng … năm 2027',
                 clauses: [
                     {
-                        id: 'tc_dieu_1',
-                        chapter: 'CHƯƠNG I: QUY ĐỊNH CHUNG',
-                        code: 'Điều 1',
-                        title: 'Mục đích và Nguyên tắc quản lý tài chính',
+                        id: 'tc_can_cu',
+                        chapter: 'PHẦN MỞ ĐẦU & CĂN CỨ PHÁP LÝ',
+                        code: 'Căn cứ',
+                        title: 'Căn cứ ban hành Quy chế Thu, chi tài chính BQT',
                         content: `
-                            <p><strong>1.</strong> Quy chế này quy định việc quản lý, sử dụng các nguồn tài chính thuộc thẩm quyền quản lý của BQT Cụm nhà chung cư Ecohome Nhơn Bình, bao gồm: <strong>Kinh phí bảo trì phần sở hữu chung (Quỹ 2%)</strong>, <strong>Kinh phí hoạt động của BQT (từ Quỹ QLVH & khai thác tiện ích)</strong> và <strong>Quỹ An sinh – Cộng đồng</strong>.</p>
-                            <p><strong>2. Nguyên tắc hạch toán độc lập:</strong> Các nguồn quỹ phải được mở tài khoản ngân hàng riêng biệt, hạch toán tách bạch, <strong>tuyệt đối không dùng lẫn lộn</strong> nguồn tiền của quỹ này để chi cho mục đích của quỹ khác.</p>
-                            <p><strong>3. Công khai, minh bạch:</strong> Mọi khoản thu, chi đều phải có hóa đơn, chứng từ hợp pháp, hợp lệ theo quy định kế toán – thuế hiện hành và phải được công khai định kỳ cho cư dân giám sát.</p>
+                            <ul>
+                                <li><strong>1.</strong> Luật Nhà ở số 27/2023/QH15 ngày 27 tháng 11 năm 2023;</li>
+                                <li><strong>2.</strong> Luật Đấu thầu số 22/2023/QH15 ngày 23 tháng 6 năm 2023;</li>
+                                <li><strong>3.</strong> Nghị định 95/2024/NĐ-CP ngày 24/7/2024 của Chính phủ quy định chi tiết một số điều của Luật Nhà ở;</li>
+                                <li><strong>4.</strong> Nghị định 98/2024/NĐ-CP ngày 25/7/2024 của Chính phủ quy định chi tiết một số điều của Luật Nhà ở về cải tạo, xây dựng lại nhà chung cư;</li>
+                                <li><strong>5.</strong> Nghị định 24/2024/NĐ-CP ngày 27/02/2024 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Đấu thầu về lựa chọn nhà thầu;</li>
+                                <li><strong>6.</strong> Nghị định 123/2020/NĐ-CP ngày 19/10/2020 của Chính phủ quy định về hóa đơn, chứng từ;</li>
+                                <li><strong>7.</strong> Nghị định 70/2025/NĐ-CP ngày 20/3/2025 của Chính phủ sửa đổi, bổ sung một số điều của Nghị định số 123/2020/NĐ-CP quy định về hóa đơn, chứng từ;</li>
+                                <li><strong>8.</strong> Thông tư 05/2024/TT-BXD ngày 31/7/2024 của Bộ Xây dựng ban hành Quy chế quản lý, sử dụng nhà chung cư;</li>
+                                <li><strong>9.</strong> Các quy định của Ủy ban nhân dân tỉnh về quản lý, sử dụng nhà chung cư trên địa bàn và các văn bản quy phạm pháp luật hiện hành có liên quan khác;</li>
+                                <li><strong>10.</strong> Nghị quyết Hội nghị Nhà chung cư Ecohome Nhơn Bình năm 2027.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_1',
+                        chapter: 'MỤC I: QUY ĐỊNH CHUNG',
+                        code: 'Điều 1',
+                        title: 'Phạm vi điều chỉnh và đối tượng áp dụng',
+                        content: `
+                            <p><strong>1.</strong> Quy chế này quy định về việc quản lý, thu, chi các nguồn tài chính thuộc thẩm quyền của Ban Quản trị Nhà chung cư Ecohome Nhơn Bình (bao gồm Tòa NO1, NO5 và các tòa thuộc dự án sau khi hoàn thành bàn giao đưa vào sử dụng).</p>
+                            <p><strong>2.</strong> Các thành viên Ban Quản trị, Đơn vị quản lý vận hành, các tổ chức và cá nhân liên quan đến hoạt động quản lý, sử dụng và vận hành Nhà chung cư Ecohome Nhơn Bình chịu sự điều chỉnh của Quy chế này.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_2',
-                        chapter: 'CHƯƠNG II: QUẢN LÝ KINH PHÍ BẢO TRÌ PHẦN SỞ HỮU CHUNG (QUỸ 2%)',
+                        chapter: 'MỤC I: QUY ĐỊNH CHUNG',
                         code: 'Điều 2',
-                        title: 'Quản lý tài khoản và Mục đích sử dụng Quỹ Bảo trì',
+                        title: 'Giải thích từ ngữ',
                         content: `
-                            <p><strong>1.</strong> Quỹ Bảo trì được gửi tại tài khoản tiền gửi có kỳ hạn/không kỳ hạn riêng biệt đứng tên BQT tại tổ chức tín dụng uy tín. Hình thức đồng chủ tài khoản thực hiện theo Nghị quyết HNNCC.</p>
-                            <p><strong>2.</strong> Quỹ Bảo trì <strong>chỉ được sử dụng để bảo trì, sửa chữa, thay thế các hạng mục thuộc phần sở hữu chung</strong> của nhà chung cư theo Kế hoạch bảo trì đã được HNNCC thông qua hoặc các trường hợp bảo trì đột xuất khi có sự cố hư hỏng nghiêm trọng.</p>
-                            <p><strong>3.</strong> Nghiêm cấm sử dụng Quỹ Bảo trì để chi trả thù lao BQT, chi phí quản lý vận hành hoặc các hoạt động lễ hội, hiếu hỉ.</p>
+                            <p><strong>1. Chủ Sở Hữu:</strong> Là chủ sở hữu hợp pháp đối với (các) Căn hộ/Diện tích khác đã nhận bàn giao, là cá nhân hoặc tổ chức được cơ quan nhà nước có thẩm quyền công nhận quyền sở hữu nhà ở thông qua việc cấp Giấy chứng nhận quyền sử dụng đất, quyền sở hữu nhà ở và tài sản khác gắn liền với đất (hoặc người mua đã nhận bàn giao căn hộ theo Hợp đồng mua bán hợp pháp), trừ trường hợp nhà ở thuộc tài sản công.</p>
+                            <p><strong>2. Ban Quản trị (BQT):</strong> Là tổ chức đại diện cho cư dân, có tư cách pháp nhân, có con dấu riêng và hoạt động theo mô hình Hội đồng quản trị của công ty cổ phần. Ban Quản trị bao gồm các thành viên do Hội nghị nhà chung cư bầu ra (và thành viên đại diện Chủ đầu tư theo quy định), thay mặt cho các chủ sở hữu, người đang sử dụng nhà chung cư để thực hiện các quyền và trách nhiệm liên quan đến việc quản lý, sử dụng nhà chung cư theo quy định của pháp luật về nhà ở và Quy chế này.</p>
+                            <p><strong>3. Chủ đầu tư:</strong> Là Công ty TNHH Ecohome Nhơn Bình, doanh nghiệp được thành lập hợp pháp theo Giấy chứng nhận đăng ký doanh nghiệp số 4101547244, đăng ký lần đầu ngày 29/07/2019 (hoặc bên thứ ba kế thừa hợp pháp các quyền và nghĩa vụ của Chủ đầu tư phù hợp với quy định của pháp luật).</p>
+                            <p><strong>4. Hợp đồng Mua bán căn hộ:</strong> Là hợp đồng về nhà ở được lập thành văn bản theo quy định tại Điều 163 và Điều 165 của Luật Nhà ở 2023, ký kết giữa Chủ đầu tư và Chủ sở hữu hợp lệ.</p>
+                            <p><strong>5. Sở Hữu Chung:</strong> Là phần diện tích còn lại của nhà chung cư ngoài phần diện tích thuộc sở hữu riêng và các thiết bị thuộc sở hữu, sử dụng chung trong tòa nhà theo quy định tại khoản 2 Điều 142 của Luật Nhà ở 2023 và được thỏa thuận cụ thể tại Hợp đồng Mua bán Căn hộ.</p>
+                            <p><strong>6. Quỹ Bảo trì Nhà chung cư:</strong> Là khoản kinh phí 2% do các chủ sở hữu căn hộ, phần diện tích khác và Chủ đầu tư đóng góp theo quy định, nhằm phục vụ cho việc bảo trì, sửa chữa phần sở hữu chung của nhà chung cư.</p>
+                            <p><strong>7. Đơn vị Quản lý vận hành:</strong> Là đơn vị có đủ điều kiện năng lực theo quy định pháp luật, được Hội nghị nhà chung cư thông qua và Ban Quản trị ký hợp đồng để thực hiện nhiệm vụ quản lý vận hành nhà chung cư.</p>
+                            <p><strong>8. Hợp đồng dịch vụ Quản lý vận hành:</strong> Là văn bản thỏa thuận giữa Ban Quản trị và Đơn vị quản lý vận hành nhằm tổ chức, duy trì hoạt động của phần sở hữu chung trong nhà chung cư theo quy định tại Điều 29 Quy chế quản lý, sử dụng nhà chung cư ban hành kèm theo Thông tư 05/2024/TT-BXD.</p>
+                            <p><strong>9. Kinh phí quản lý vận hành:</strong> Là khoản chi phí mà chủ sở hữu hoặc người sử dụng nhà chung cư phải đóng định kỳ hàng tháng (cùng các nguồn thu khai thác tiện ích chung hợp pháp) để thực hiện các công việc quản lý, vận hành phần sở hữu chung và chi trả thù lao, hoạt động của Ban Quản trị.</p>
+                            <p><strong>10. Quỹ Cộng đồng:</strong> Là quỹ xã hội hóa tự nguyện do cư dân, mạnh thường quân đóng góp và các nguồn thu hợp pháp khác được Hội nghị nhà chung cư thông qua để phục vụ các hoạt động văn hóa, an sinh, hiếu hỉ, khuyến học và bổ sung tiện ích cộng đồng.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_3',
-                        chapter: 'CHƯƠNG III: NGÂN SÁCH HOẠT ĐỘNG BQT, THÙ LAO VÀ CHI PHÍ KẾ TOÁN – THUẾ',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 3',
-                        title: 'Nguồn hình thành Kinh phí hoạt động của BQT',
+                        title: 'Nguyên tắc quản lý tài chính của Ban Quản trị',
                         content: `
-                            <p>Kinh phí hoạt động thường xuyên của BQT được trích từ:</p>
-                            <ul>
-                                <li><strong>1.</strong> Kinh phí quản lý vận hành đóng góp hàng tháng của cư dân theo mức được HNNCC phê duyệt.</li>
-                                <li><strong>2.</strong> Nguồn thu hợp pháp từ việc khai thác các dịch vụ gia tăng, tiện ích phần sở hữu chung (cho thuê vị trí quảng cáo thang máy, sảnh, trạm phát sóng BTS, mặt bằng thương mại chung, thanh lý vật tư phế liệu thu hồi hợp pháp của tòa nhà...).</li>
-                            </ul>
+                            <p><strong>1. Công khai, minh bạch:</strong> Mọi hoạt động thu, chi tài chính của Ban Quản trị phải được ghi chép đầy đủ, lưu giữ chứng từ hợp lệ và công khai định kỳ trên các kênh thông tin chính thức của cư dân và bảng tin của nhà chung cư.</p>
+                            <p><strong>2. Độc lập và Đúng mục đích:</strong> Kinh phí bảo trì phần sở hữu chung, kinh phí quản lý vận hành và Quỹ Cộng đồng phải được mở tài khoản quản lý riêng biệt, hạch toán độc lập; sử dụng đúng mục đích, tuyệt đối không dùng lẫn lộn giữa các quỹ và không dùng cho hoạt động kinh doanh hoặc mục đích cá nhân.</p>
+                            <p><strong>3. Tuân thủ quy định:</strong> Việc quản lý tài chính phải tuân thủ theo Quy chế thu, chi tài chính do Hội nghị nhà chung cư thông qua, đảm bảo phù hợp với quy định của pháp luật về nhà ở, kế toán, thuế và các quy định pháp luật có liên quan.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_4',
-                        chapter: 'CHƯƠNG III: NGÂN SÁCH HOẠT ĐỘNG BQT, THÙ LAO VÀ CHI PHÍ KẾ TOÁN – THUẾ',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 4',
-                        title: 'Định mức Ngân sách hoạt động, Thù lao BQT và Dịch vụ Kế toán – Thuế',
+                        title: 'Tài khoản kinh phí bảo trì phần sở hữu chung',
                         content: `
-                            <p><strong>1. Tổng ngân sách hoạt động và thù lao định kỳ của BQT:</strong> Được HNNCC thông qua với định mức <strong>10.000.000 VNĐ/tháng</strong> (Mười triệu đồng/tháng), trích từ nguồn thu tại Điều 3 Quy chế này.</p>
-                            <p><strong>2. Cơ cấu phân bổ ngân sách hàng tháng:</strong></p>
-                            <ul>
-                                <li><strong>Chi phí dịch vụ Kế toán – Thuế chuyên nghiệp:</strong> <strong>1.500.000 VNĐ/tháng</strong> để thuê đơn vị/chuyên viên kế toán thực hiện trọn gói việc hạch toán sổ sách, kê khai thuế định kỳ và lập Báo cáo tài chính cuối năm cho BQT.</li>
-                                <li><strong>Thù lao thành viên BQT và Chi phí hành chính (văn phòng phẩm, in ấn, tiếp khách, chữ ký số Token, phần mềm hóa đơn điện tử):</strong> <strong>8.500.000 VNĐ/tháng</strong>. Mức phân bổ thù lao cụ thể cho từng chức danh (Trưởng ban, Phó ban, Ủy viên) do tập thể BQT thống nhất bằng văn bản trên cơ sở khối lượng công việc thực tế và tuân thủ điều kiện tại Điều 5.2c Quy chế hoạt động BQT.</li>
-                            </ul>
-                            <p><strong>3. Nguyên tắc xử lý chênh lệch:</strong> Trường hợp chi phí hành chính, văn phòng phẩm trong tháng không sử dụng hết sẽ được kết chuyển lũy kế sang các tháng tiếp theo để phục vụ công tác tổ chức HNNCC thường niên.</p>
+                            <p><strong>1. Tên tài khoản:</strong> TÀI KHOẢN KINH PHÍ BẢO TRÌ TOÀ NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH.</p>
+                            <p><strong>2. Chủ tài khoản:</strong> Tài khoản kinh phí bảo trì được lập theo hình thức đồng chủ tài khoản gồm <strong>01 Trưởng Ban Quản trị</strong> và <strong>01 Phó Trưởng ban đại diện chủ sở hữu khu căn hộ</strong> (hoặc thành viên BQT đại diện cư dân được Hội nghị nhà chung cư bầu làm đồng chủ tài khoản).</p>
                         `
                     },
                     {
                         id: 'tc_dieu_5',
-                        chapter: 'CHƯƠNG IV: QUẢN LÝ VÀ SỬ DỤNG QUỸ AN SINH – CỘNG ĐỒNG',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 5',
-                        title: 'Tên gọi, Mục đích và Nguyên tắc của Quỹ An sinh',
+                        title: 'Quy định về mở tài khoản và quản lý tài khoản kinh phí bảo trì',
                         content: `
-                            <p><strong>1. Tên gọi:</strong> Quỹ An sinh – Cộng đồng Chung cư Ecohome Nhơn Bình (gọi tắt là <strong>“Quỹ An sinh”</strong>).</p>
-                            <p><strong>2. Mục đích:</strong> Xây dựng tinh thần đoàn kết, tương thân tương ái trong cộng đồng cư dân; tổ chức các hoạt động văn hóa, lễ hội thiếu nhi, mừng thọ người cao tuổi; thăm hỏi, cứu trợ khẩn cấp các hộ cư dân gặp hoạn nạn và bổ sung các tiện ích cộng đồng không thuộc phạm vi chi của Quỹ Bảo trì và Quỹ Vận hành.</p>
-                            <p><strong>3. Nguyên tắc:</strong> Hoạt động tự nguyện, phi lợi nhuận; <strong>không chi trả thù lao</strong> cho thành viên BQT hay Ban điều hành Quỹ từ nguồn quỹ này; <strong>không sử dụng</strong> Quỹ An sinh để chi cho các hoạt động hành chính, kế toán hay thuế của BQT.</p>
+                            <p><strong>1.</strong> Sau khi có quyết định công nhận Ban Quản trị nhà chung cư, Ban Quản trị mở tài khoản riêng tại tổ chức tín dụng hoặc chi nhánh ngân hàng nước ngoài đang hoạt động tại Việt Nam để tiếp nhận và quản lý kinh phí bảo trì trên cơ sở đảm bảo các tiêu chí về lãi suất, mức độ an toàn tiền gửi và thuận tiện giao dịch. Thông tin tài khoản quản lý kinh phí bảo trì phải được công khai bằng văn bản tới các chủ sở hữu và cư dân.</p>
+                            <p><strong>2.</strong> Ban Quản trị được quyết định thời điểm rút lãi tiền gửi và việc sử dụng lãi tiền gửi đúng mục đích bảo trì phần sở hữu chung, trên cơ sở công khai, minh bạch, mang lại lợi ích cao nhất cho cư dân Ecohome Nhơn Bình.</p>
+                            <p><strong>3.</strong> Ban Quản trị sử dụng Tài khoản quản lý kinh phí bảo trì nhằm ghi nhận thu, chi của tất cả các khoản tiền liên quan đến Kinh phí bảo trì. Các giao dịch phát sinh từ tài khoản này đều phải có Nghị quyết/Biên bản của Ban Quản trị thông qua với tỷ lệ cao hơn 50% thành viên Ban Quản trị dự họp (ít nhất có 04 thành viên Ban Quản trị tham dự hoặc ủy quyền hợp lệ) đồng ý thông qua (trừ các trường hợp chi bảo trì đột xuất hoặc mức chi lớn phải đạt tỷ lệ tối thiểu 75% hoặc 100% theo quy định tại Điều 8 và Điều 15 Quy chế này). Nếu tỷ lệ đồng ý thông qua là 50% thì lựa chọn theo phương án có ý kiến thống nhất của Trưởng Ban Quản trị.</p>
+                            <p><strong>4. Phân bổ kỳ hạn tiền gửi:</strong> Kỳ hạn tiền gửi kinh phí bảo trì do Ban Quản trị lựa chọn, đảm bảo phù hợp với kế hoạch sử dụng kinh phí bảo trì. Trong đó:</p>
+                            <ul>
+                                <li>Khoản tiền gửi có kỳ hạn <strong>01 năm</strong> phải lớn hơn <strong>50%</strong> tổng số tiền kinh phí bảo trì;</li>
+                                <li>Kỳ hạn <strong>06 tháng</strong> không được vượt quá <strong>50%</strong> tổng số tiền kinh phí bảo trì;</li>
+                                <li>Kỳ hạn <strong>03 tháng</strong> không được vượt quá <strong>30%</strong> tổng số tiền kinh phí bảo trì;</li>
+                                <li>Kỳ hạn <strong>01 tháng</strong> không được vượt quá <strong>05%</strong> tổng số tiền kinh phí bảo trì.</li>
+                            </ul>
+                            <p><strong>5.</strong> Trên cơ sở kế hoạch bảo trì định kỳ và hàng năm đã được Hội nghị nhà chung cư thông qua, Ban Quản trị có trách nhiệm phân bổ các gói tiết kiệm với các kỳ hạn khác nhau một cách khoa học, hợp lý và tối ưu hóa lãi suất tiết kiệm.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_6',
-                        chapter: 'CHƯƠNG IV: QUẢN LÝ VÀ SỬ DỤNG QUỸ AN SINH – CỘNG ĐỒNG',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 6',
-                        title: 'Nguồn hình thành Quỹ An sinh',
+                        title: 'Quy định về rút tiền mặt từ Quỹ Bảo trì',
                         content: `
-                            <ul>
-                                <li><strong>1.</strong> Đóng góp tự nguyện (xã hội hóa) bằng tiền mặt hoặc chuyển khoản từ cư dân, mạnh thường quân, các tổ chức/cá nhân trong và ngoài chung cư.</li>
-                                <li><strong>2.</strong> Tiền lãi phát sinh từ tài khoản chuyên dụng của Quỹ An sinh (nếu có).</li>
-                                <li><strong>3.</strong> Các khoản tài trợ theo chuyên đề (tổ chức Trung thu, 1/6, trang trí Tết, lắp đặt vách ngăn chống ngập, mua sắm ghế đá/cây xanh...).</li>
-                            </ul>
+                            <p><strong>1.</strong> Hạn mức rút tiền mặt tối đa Ban Quản trị được rút để trực tiếp thanh toán cho đơn vị thực hiện bảo trì phần sở hữu chung: <strong>không quá 20.000.000 VNĐ</strong> (Hai mươi triệu đồng)/lần.</p>
+                            <p><strong>2.</strong> Việc rút tiền mặt phải được Ban Quản trị chấp thuận trong trường hợp cần thiết và phải đảm bảo sử dụng đúng mục đích, có hóa đơn, chứng từ hợp lệ, tuân thủ theo Điều 30 của Quy chế quản lý, sử dụng nhà chung cư ban hành kèm theo Thông tư 05/2024/TT-BXD.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_7',
-                        chapter: 'CHƯƠNG IV: QUẢN LÝ VÀ SỬ DỤNG QUỸ AN SINH – CỘNG ĐỒNG',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 7',
-                        title: 'Nội dung chi và Định mức chi của Quỹ An sinh',
+                        title: 'Quy định về quản lý hồ sơ, chứng từ, báo cáo kế toán – tài chính',
                         content: `
-                            <p><strong>1. Nội dung chi được phép:</strong></p>
+                            <p><strong>1.</strong> Ban Quản trị có trách nhiệm lưu trữ đầy đủ các hồ sơ, chứng từ liên quan đến việc thu, chi kinh phí bảo trì, kinh phí vận hành và Quỹ Cộng đồng. Mọi khoản chi phải có hóa đơn, chứng từ hợp lệ và phải được báo cáo tại Hội nghị nhà chung cư. Khi tiếp nhận bàn giao kinh phí bảo trì từ Chủ đầu tư (bao gồm các tòa mới bàn giao như B2), cần lập đầy đủ: <em>(1) Biên bản kiểm đếm và nhận bàn giao hồ sơ nhà chung cư</em> và <em>(2) Biên bản xác định các phần diện tích và thiết bị thuộc sở hữu chung của tòa nhà</em> theo khoản 2 Điều 142 Luật Nhà ở 2023.</p>
+                            <p><strong>2.</strong> Ban Quản trị trực tiếp (thông qua bộ phận/dịch vụ kế toán chuyên nghiệp do BQT thuê) hoặc phối hợp với Đơn vị quản lý vận hành chịu trách nhiệm:</p>
                             <ul>
-                                <li>Tổ chức Tết Trung thu, Quốc tế Thiếu nhi (1/6), trang trí sảnh/khuôn viên dịp Lễ Tết, mừng thọ Người cao tuổi, khen thưởng Khuyến học cho con em cư dân.</li>
-                                <li>Thăm hỏi cư dân ốm đau nặng, tai nạn, bệnh hiểm nghèo; phúng viếng việc hiếu của cư dân thường trú tại tòa nhà; hỗ trợ nhu yếu phẩm, vật tư ứng cứu khẩn cấp khi xảy ra thiên tai, bão lũ, dịch bệnh.</li>
-                                <li>Mua sắm, lắp đặt bổ sung các tiện ích cộng đồng (vách ngăn chống ngập, ghế đá, cây xanh, dụng cụ thể thao...) khi được cư dân đồng thuận đóng góp.</li>
+                                <li><strong>a.</strong> Ghi chép, quản lý sổ sách, hóa đơn chứng từ thu, chi tài chính của Ban Quản trị theo đúng quy định pháp luật và quy trình nội bộ. Việc ghi chép chịu sự giám sát trực tiếp của thành viên Ban Quản trị phụ trách Kế toán – Tài chính;</li>
+                                <li><strong>b.</strong> Định kỳ hàng tháng hoặc tại bất kỳ thời điểm nào có yêu cầu của Trưởng ban, thành viên Ban Quản trị phụ trách Kế toán – Tài chính hoặc cơ quan có thẩm quyền, Đơn vị quản lý vận hành phải báo cáo tình hình thu – chi kinh phí quản lý vận hành; định kỳ <strong>06 tháng một lần</strong> phải lập Báo cáo công khai hoạt động tài chính với Ban Quản trị và thông báo tới các chủ sở hữu;</li>
+                                <li><strong>c.</strong> Hoàn thành đầy đủ các báo cáo thuế định kỳ (tháng/quý), Báo cáo tài chính hàng năm và nộp cho cơ quan thuế, cơ quan chức năng theo đúng quy định của pháp luật;</li>
+                                <li><strong>d.</strong> Làm việc trực tiếp với cơ quan thuế về các vấn đề liên quan đến hóa đơn điện tử, nghĩa vụ thuế đối với các nguồn thu khai thác diện tích/tiện ích chung của tòa nhà;</li>
+                                <li><strong>e.</strong> Lập kế hoạch bảo trì năm tiếp theo và báo cáo quyết toán tài chính tại Hội nghị nhà chung cư thường niên.</li>
                             </ul>
-                            <p><strong>2. Định mức chi thăm hỏi, hiếu hỉ:</strong></p>
-                            <ul>
-                                <li><strong>Việc Hiếu (cư dân qua đời tại căn hộ):</strong> Tối đa <strong>500.000 VNĐ/trường hợp</strong> (bao gồm vòng hoa và tiền phúng viếng).</li>
-                                <li><strong>Thăm hỏi ốm đau nặng/hoạn nạn đặc biệt khó khăn:</strong> Từ <strong>500.000 VNĐ – 2.000.000 VNĐ/trường hợp</strong>.</li>
-                                <li><strong>Mừng thọ Người cao tuổi (tròn 70, 75, 80, 85, 90, 95, 100 tuổi):</strong> Từ <strong>300.000 VNĐ – 500.000 VNĐ/cụ</strong>.</li>
-                            </ul>
+                            <p><strong>3.</strong> Trong mọi trường hợp, Trưởng ban hoặc thành viên Ban Quản trị phụ trách Kế toán – Tài chính có quyền yêu cầu Đơn vị quản lý vận hành cung cấp 01 bộ sổ sách, hóa đơn chứng từ thu, chi tài chính để lưu đối chứng và phục vụ công tác kiểm toán.</p>
                         `
                     },
                     {
                         id: 'tc_dieu_8',
-                        chapter: 'CHƯƠNG IV: QUẢN LÝ VÀ SỬ DỤNG QUỸ AN SINH – CỘNG ĐỒNG',
+                        chapter: 'MỤC II: QUY ĐỊNH VỀ VIỆC QUẢN LÝ TÀI CHÍNH',
                         code: 'Điều 8',
-                        title: 'Quản lý và Giám sát Quỹ An sinh',
+                        title: 'Thẩm quyền duyệt chi Quỹ Bảo trì của Ban Quản trị',
                         content: `
-                            <p><strong>1.</strong> Mở 01 tài khoản ngân hàng riêng biệt (khuyến khích sử dụng tài khoản thiện nguyện minh bạch có tính năng tự động sao kê công khai 24/7) do Đại diện BQT và Đại diện Cư dân uy tín cùng giám sát. Tồn quỹ tiền mặt tại chỗ giữ dưới <strong>2.000.000 VNĐ</strong> để chi thăm hỏi đột xuất.</p>
-                            <p><strong>2.</strong> Quyết toán thu – chi công khai trong vòng <strong>07 ngày</strong> sau mỗi sự kiện vận động chuyên đề và báo cáo tổng hợp định kỳ <strong>06 tháng/lần</strong> tại bảng tin tòa nhà và nhóm cư dân.</p>
-                        `
-                    },
-                    {
-                        id: 'tc_dieu_9',
-                        chapter: 'CHƯƠNG V: THẨM QUYỀN DUYỆT CHI, KẾ TOÁN VÀ CÔNG KHAI TÀI CHÍNH',
-                        code: 'Điều 9',
-                        title: 'Thẩm quyền phê duyệt chi tiêu',
-                        content: `
-                            <p><strong>1. Đối với Quỹ Bảo trì (2%):</strong> Thực hiện đúng quy trình đấu thầu/chào giá cạnh tranh, được ít nhất <strong>75% thành viên BQT</strong> biểu quyết thông qua và thực hiện thanh toán qua chuyển khoản ngân hàng.</p>
-                            <p><strong>2. Đối với Ngân sách hoạt động BQT và Quỹ An sinh:</strong></p>
+                            <p><strong>1.</strong> Ban Quản trị ủy quyền (bằng Nghị quyết/Biên bản họp Ban Quản trị) cho các thành viên là đồng chủ tài khoản được chi và ký các giấy tờ thanh quyết toán kinh phí với đơn vị thực hiện bảo trì khi duyệt chi theo kế hoạch bảo trì thường xuyên đã được Hội nghị nhà chung cư thông qua.</p>
+                            <p><strong>2. Trường hợp phát sinh đột xuất:</strong></p>
                             <ul>
-                                <li><strong>Khoản chi dưới 2.000.000 VNĐ/lần:</strong> Do Trưởng Ban Quản trị phê duyệt trên cơ sở đề xuất thực tế và định mức quy định.</li>
-                                <li><strong>Khoản chi từ 2.000.000 VNĐ đến dưới 10.000.000 VNĐ/lần:</strong> Phải có bảng dự trù kinh phí/báo giá kèm theo và được <strong>trên 50% tổng số thành viên BQT</strong> biểu quyết thông qua.</li>
-                                <li><strong>Khoản chi từ 10.000.000 VNĐ trở lên:</strong> Phải thông báo công khai dự toán cho cư dân và được tập thể BQT thống nhất phê duyệt (hoặc thông qua HNNCC nếu thuộc phạm vi ngân sách năm).</li>
+                                <li>Đối với các hạng mục phát sinh đột xuất cần khắc phục ngay để phục vụ cư dân, Ban Quản trị được phép chi Quỹ Bảo trì ngoài kế hoạch với mức chi <strong>dưới 50.000.000 VNĐ/lần</strong> (Năm mươi triệu đồng), nhưng phải được tối thiểu <strong>75% thành viên Ban Quản trị</strong> đồng ý và thông qua bằng biên bản.</li>
+                                <li>Đối với phát sinh chi phí để khắc phục thiên tai, bão lũ, địch họa cần phải khắc phục sớm, Ban Quản trị được phép chi Quỹ Bảo trì ngoài kế hoạch với mức chi theo giá trị khắc phục thiệt hại thực tế (phần giá trị còn lại sau khi bảo hiểm đền bù, nếu có) và phải được <strong>100% thành viên Ban Quản trị</strong> đồng ý và thông qua bằng biên bản.</li>
                             </ul>
                         `
                     },
                     {
-                        id: 'tc_dieu_10',
-                        chapter: 'CHƯƠNG V: THẨM QUYỀN DUYỆT CHI, KẾ TOÁN VÀ CÔNG KHAI TÀI CHÍNH',
-                        code: 'Điều 10',
-                        title: 'Chế độ Kế toán, Thuế và Công khai tài chính',
+                        id: 'tc_dieu_9',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 9',
+                        title: 'Các nguồn kinh phí bảo trì và công tác tiếp nhận từ Chủ đầu tư',
                         content: `
-                            <p><strong>1.</strong> BQT phối hợp với dịch vụ kế toán thực hiện đầy đủ việc mở sổ sách kế toán, lưu trữ chứng từ thu – chi, xuất hóa đơn điện tử (đối với các khoản thu khai thác tiện ích có phát sinh nghĩa vụ thuế) và kê khai, nộp thuế đầy đủ cho Nhà nước.</p>
-                            <p><strong>2.</strong> Định kỳ <strong>hàng quý</strong>, BQT niêm yết bảng tổng hợp thu – chi và số dư các loại quỹ tại bảng tin sảnh các tòa nhà và gửi lên nhóm thông tin chính thức của cư dân.</p>
-                            <p><strong>3.</strong> Hàng năm, BQT lập Báo cáo tài chính tổng hợp trình <strong>Hội nghị nhà chung cư thường niên</strong> xem xét, thông qua.</p>
+                            <p><strong>1. Kinh phí bảo trì do các Chủ sở hữu Căn hộ đóng nộp bao gồm:</strong></p>
+                            <ul>
+                                <li><strong>(i) Kinh phí bảo trì đối với căn hộ đã bán:</strong> Do các chủ sở hữu căn hộ nộp cho Chủ đầu tư từ thời điểm nhận bàn giao căn hộ, tính theo công thức:
+                                    <div class="mt-1 mb-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs text-slate-900">
+                                        KP<sub>1a</sub> = 2% &times; Diện tích từng căn hộ đã bán &times; Giá bán từng căn hộ theo HĐMB
+                                    </div>
+                                </li>
+                                <li><strong>(ii) Kinh phí bảo trì đối với căn hộ Chủ đầu tư giữ lại không bán hoặc chưa bán:</strong> Tính theo công thức:
+                                    <div class="mt-1 mb-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs text-slate-900">
+                                        KP<sub>1b</sub> = 2% &times; Tổng diện tích các căn hộ chưa bán &times; Giá bán căn hộ có giá cao nhất
+                                    </div>
+                                </li>
+                            </ul>
+                            <p><strong>2. Kinh phí bảo trì đối với phần diện tích thuộc sở hữu riêng của Chủ đầu tư và Chủ sở hữu khác (không phải căn hộ):</strong> Tính theo công thức:</p>
+                            <div class="mt-1 mb-2 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs text-slate-900">
+                                KP<sub>2</sub> = 2% &times; Tổng diện tích sở hữu riêng (không phải căn hộ) &times; Giá bán căn hộ có giá cao nhất
+                            </div>
+                            <p><strong>3.</strong> Toàn bộ tiền lãi phát sinh từ việc gửi kinh phí bảo trì tại ngân hàng.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_10',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 10',
+                        title: 'Lập kế hoạch và triển khai kế hoạch bảo trì',
+                        content: `
+                            <p><strong>1. Lập kế hoạch:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Hằng năm, Đơn vị quản lý vận hành có trách nhiệm lập kế hoạch và dự toán kinh phí bảo trì cho năm tiếp theo, trình Ban Quản trị xem xét, thẩm định. Trường hợp các hạng mục phức tạp vượt quá khả năng thẩm định của Ban Quản trị, có thể thuê tổ chức, cá nhân có năng lực chuyên môn phù hợp để tư vấn, thẩm định theo Điều 35 Quy chế quản lý, sử dụng nhà chung cư ban hành kèm theo Thông tư 05/2024/TT-BXD;</li>
+                                <li><strong>b.</strong> Ban Quản trị trình kế hoạch và dự toán kinh phí bảo trì năm tiếp theo (bao gồm cả khoản chi phí dự phòng) để Hội nghị nhà chung cư thông qua theo khoản 1 Điều 155 Luật Nhà ở 2023;</li>
+                                <li><strong>c.</strong> Đối với các hạng mục bảo trì phát sinh đột xuất, Đơn vị quản lý vận hành lập phương án bổ sung, báo cáo Ban Quản trị xem xét, quyết định theo khoản 5 Điều 33 Quy chế quản lý, sử dụng nhà chung cư ban hành kèm theo Thông tư 05/2024/TT-BXD.</li>
+                            </ul>
+                            <p><strong>2. Triển khai kế hoạch:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Ban Quản trị tổ chức lựa chọn nhà thầu cung cấp thiết bị, máy móc, sửa chữa, bảo trì kịp thời, đảm bảo không ảnh hưởng đến sinh hoạt của cư dân theo Điều 35 Quy chế ban hành kèm theo Thông tư 05/2024/TT-BXD;</li>
+                                <li><strong>b. Trình tự lựa chọn nhà thầu:</strong> <em>(1)</em> Xây dựng hồ sơ yêu cầu về mua sắm, sửa chữa, bảo trì; <em>(2)</em> Phát hành hồ sơ mời tham gia bằng hình thức thông báo rộng rãi trong cư dân, phương tiện truyền thông hoặc mời trực tiếp tùy quy mô; <em>(3)</em> Xem xét, đánh giá hồ sơ đảm bảo công bằng, minh bạch, hiệu quả kinh tế (trường hợp hạng mục có kinh phí từ <strong>500.000.000 VNĐ</strong> trở lên hoặc kỹ thuật phức tạp, Ban Quản trị có thể thuê đơn vị tư vấn độc lập thực hiện công tác lựa chọn); <em>(4)</em> Công bố quyết định lựa chọn nhà thầu để cư dân biết và giám sát;</li>
+                                <li><strong>c.</strong> Căn cứ Nghị quyết Hội nghị nhà chung cư thông qua kế hoạch bảo trì và các sự cố phát sinh, nhà thầu và Đơn vị quản lý vận hành lập đề nghị để Ban Quản trị phê duyệt phương án thực hiện;</li>
+                                <li><strong>d.</strong> Hội nghị nhà chung cư nghe báo cáo quyết toán kinh phí bảo trì các hạng mục đã thực hiện trong năm, xem xét và quyết định thông qua kế hoạch bảo trì và dự toán cho năm tiếp theo.</li>
+                            </ul>
                         `
                     },
                     {
                         id: 'tc_dieu_11',
-                        chapter: 'CHƯƠNG VI: ĐIỀU KHOẢN THI HÀNH',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
                         code: 'Điều 11',
-                        title: 'Hiệu lực thi hành',
+                        title: 'Nguyên tắc Đấu thầu lựa chọn nhà thầu bảo trì',
                         content: `
-                            <p><strong>1.</strong> Quy chế này có hiệu lực thi hành kể từ ngày được Hội nghị nhà chung cư Ecohome Nhơn Bình thông qua.</p>
-                            <p><strong>2.</strong> Trong quá trình thực hiện, nếu có vướng mắc hoặc cần điều chỉnh định mức chi cho phù hợp với biến động giá cả thị trường, BQT sẽ tổng hợp và trình Hội nghị nhà chung cư gần nhất xem xét, quyết định.</p>
+                            <p><strong>1.</strong> Trên cơ sở kế hoạch và dự toán bảo trì đã được Hội nghị nhà chung cư thông qua, Ban Quản trị quyết định áp dụng hình thức lựa chọn nhà thầu phù hợp theo khoản 3 Điều này.</p>
+                            <p><strong>2.</strong> Ban Quản trị có thể tự thực hiện, thuê đơn vị tư vấn có năng lực hoặc phối hợp với Đơn vị quản lý vận hành tổ chức lựa chọn nhà thầu.</p>
+                            <p><strong>3. Hình thức lựa chọn nhà thầu theo hạn mức giá trị:</strong></p>
+                            <ul>
+                                <li><strong>Đấu thầu rộng rãi / Đấu thầu hạn chế:</strong> Áp dụng cho gói thầu bảo trì có giá trị từ <strong>500.000.000 VNĐ</strong> (Năm trăm triệu đồng) trở lên;</li>
+                                <li><strong>Chào hàng cạnh tranh:</strong> Áp dụng cho gói thầu bảo trì có giá trị từ <strong>50.000.000 VNĐ</strong> (Năm mươi triệu đồng) đến dưới <strong>500.000.000 VNĐ</strong> (Năm trăm triệu đồng);</li>
+                                <li><strong>Chỉ định thầu:</strong> Áp dụng cho gói thầu bảo trì có giá trị <strong>dưới 50.000.000 VNĐ</strong> (Năm mươi triệu đồng).</li>
+                            </ul>
+                            <p><strong>4.</strong> Ban Quản trị căn cứ quy định của Luật Đấu thầu để áp dụng hình thức Chỉ định thầu rút gọn, Chào hàng cạnh tranh rút gọn trong trường hợp đủ điều kiện.</p>
+                            <p><strong>5. Tổ chuyên gia đánh giá hồ sơ</strong> do Ban Quản trị thành lập bao gồm: <em>(a)</em> Các thành viên Ban Quản trị; <em>(b)</em> Các cư dân có chuyên môn phù hợp được mời tham gia giám sát; <em>(c)</em> Đơn vị tư vấn độc lập (nếu cần thiết).</p>
+                            <p><strong>6.</strong> Thông tin về việc mời thầu và kết quả lựa chọn nhà thầu phải được công bố công khai trên bảng tin, cổng thông tin điện tử của nhà chung cư để cư dân biết và giám sát.</p>
+                            <p><strong>7.</strong> Ban Quản trị phê duyệt kết quả xét thầu trên cơ sở biên bản đánh giá hồ sơ và sự đồng thuận của các chủ sở hữu (nếu có). Việc phê duyệt phải có sự tham gia và đồng ý của <strong>100% thành viên Ban Quản trị</strong> (trừ trường hợp có thành viên vắng mặt vì lý do bất khả kháng hoặc từ chối tham gia họp không lý do đã được lập biên bản).</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_12',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 12',
+                        title: 'Ký kết Hợp đồng bảo trì',
+                        content: `
+                            <p><strong>1.</strong> Ban Quản trị có trách nhiệm ký kết hợp đồng bảo trì với đơn vị có tư cách pháp nhân và đủ năng lực theo quy định của pháp luật về xây dựng để thực hiện các hạng mục bảo trì đã được Hội nghị nhà chung cư thông qua.</p>
+                            <p><strong>2.</strong> Trường hợp Đơn vị quản lý vận hành có đủ năng lực thực hiện công tác bảo trì theo quy định pháp luật, Ban Quản trị có thể ký hợp đồng thuê đơn vị này thực hiện.</p>
+                            <p><strong>3.</strong> Đối với các trang thiết bị có tính chất đặc thù (thang máy, PCCC, máy phát điện...), việc bảo trì được thực hiện bởi đơn vị cung cấp thiết bị hoặc đơn vị chuyên ngành đủ năng lực.</p>
+                            <p><strong>4.</strong> Trường hợp thay mới thiết bị, đơn vị cung cấp có trách nhiệm bảo hành sản phẩm theo thời hạn nhà sản xuất quy định.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_13',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 13',
+                        title: 'Các hạng mục được phép sử dụng kinh phí bảo trì',
+                        content: `
+                            <p><strong>1.</strong> Kết cấu, hạng mục và phần diện tích thuộc sở hữu chung theo điểm a và điểm b khoản 2 Điều 100 Luật Nhà ở 2023.</p>
+                            <p><strong>2.</strong> Các hệ thống trang thiết bị thuộc sở hữu chung: thang máy, máy phát điện, máy bơm nước, hệ thống thông gió, hệ thống cấp điện chiếu sáng và thiết bị điện dùng chung, hệ thống cấp thoát nước, phát thanh truyền hình, thông tin liên lạc, phòng cháy chữa cháy (PCCC), hệ thống thu sét và các thiết bị dùng chung khác.</p>
+                            <p><strong>3.</strong> Hệ thống hạ tầng kỹ thuật bên ngoài kết nối nhà chung cư và các công trình công cộng trong khu vực chung cư không thuộc diện kinh doanh (sân chung, vườn hoa, công viên...) theo điểm d khoản 2 Điều 100 Luật Nhà ở 2023.</p>
+                            <p><strong>4.</strong> Xử lý nước thải ứ nghẹt, hút bể phốt định kỳ, cấy vi sinh cho hệ thống xử lý nước thải của nhà chung cư.</p>
+                            <p><strong>5.</strong> Kiểm định, thí nghiệm an toàn kỹ thuật các hệ thống thiết bị của nhà chung cư theo quy định pháp luật.</p>
+                            <p><strong>6.</strong> Các hạng mục khác thuộc quyền sở hữu chung theo thỏa thuận trong Hợp đồng mua bán căn hộ và Nghị quyết của Hội nghị nhà chung cư.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_14',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 14',
+                        title: 'Các chi phí được sử dụng từ kinh phí bảo trì',
+                        content: `
+                            <p><strong>1.</strong> Chỉ sử dụng kinh phí bảo trì để thanh toán cho các chi phí thực tế phát sinh từ việc thực hiện kế hoạch bảo trì đã được Hội nghị nhà chung cư thông qua (hoặc bảo trì đột xuất đúng quy định).</p>
+                            <p><strong>2. Không sử dụng</strong> kinh phí bảo trì để chi trả cho các hạng mục đang còn trong thời hạn bảo hành thuộc trách nhiệm của Chủ đầu tư hoặc nhà thầu cung cấp, lắp đặt thiết bị.</p>
+                            <p><strong>3. Các chi phí được phép thanh toán gồm:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Chi phí kiểm tra, giám sát định kỳ và đột xuất các hạng mục sở hữu chung;</li>
+                                <li><strong>b.</strong> Chi phí quan trắc đối với hạng mục có yêu cầu kỹ thuật (nếu có);</li>
+                                <li><strong>c.</strong> Chi phí bảo dưỡng, sửa chữa, thay thế định kỳ hoặc đột xuất các hạng mục và thiết bị thuộc sở hữu chung;</li>
+                                <li><strong>d.</strong> Chi phí kiểm định, đánh giá chất lượng, thử nghiệm kỹ thuật phục vụ bảo trì;</li>
+                                <li><strong>e.</strong> Chi phí lập, thẩm định kế hoạch, dự toán, hồ sơ mời thầu, tổ chức đấu thầu và nghiệm thu công việc bảo trì;</li>
+                                <li><strong>f.</strong> Chi phí thuê đơn vị tư vấn kiểm toán việc sử dụng kinh phí bảo trì khi có yêu cầu từ Hội nghị nhà chung cư;</li>
+                                <li><strong>g.</strong> Chi phí khắc phục thiệt hại do thiên tai, hỏa hoạn, lụt bão hoặc nguyên nhân bất khả kháng đối với phần sở hữu chung;</li>
+                                <li><strong>h.</strong> Các chi phí hợp lý khác phục vụ công tác bảo trì theo quy định pháp luật hoặc Nghị quyết Hội nghị nhà chung cư.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_15',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 15',
+                        title: 'Thanh toán các hạng mục bảo trì',
+                        content: `
+                            <p><strong>1. Trường hợp ủy quyền cho Đơn vị Quản lý vận hành thanh toán:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Trong vòng 15 ngày kể từ ngày kế hoạch bảo trì và dự toán hàng năm được phê duyệt, Đơn vị quản lý vận hành được tạm ứng theo dự toán để chủ động thanh toán các hạng mục bảo trì theo Hợp đồng ủy quyền;</li>
+                                <li><strong>b.</strong> Đối với tình huống phát sinh sửa chữa, bảo trì đột xuất, Ban Quản trị xem xét phê duyệt tạm ứng và thông báo công khai cho cư dân biết;</li>
+                                <li><strong>c.</strong> Định kỳ hàng quý, Đơn vị quản lý vận hành lập báo cáo công tác bảo trì và tổng hợp chi phí trình Ban Quản trị;</li>
+                                <li><strong>d.</strong> Ban Quản trị thanh quyết toán số tiền bảo trì của quý trước trong vòng 15 ngày sau khi nhận đủ hồ sơ hợp lệ;</li>
+                                <li><strong>e.</strong> Số tiền tạm ứng được đối trừ vào chi phí bảo trì của Quý IV hàng năm;</li>
+                                <li><strong>f.</strong> Trước ngày Hội nghị nhà chung cư thường niên 01 tháng, Đơn vị quản lý vận hành phải lập báo cáo tổng kết, quyết toán công tác bảo trì cả năm để Ban Quản trị thẩm tra và công bố tại Hội nghị.</li>
+                            </ul>
+                            <p><strong>2. Trường hợp không ủy quyền cho Đơn vị Quản lý vận hành:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Ban Quản trị trực tiếp chi thanh toán cho các nhà thầu/đơn vị bảo trì theo đúng quy định tại Quy chế này;</li>
+                                <li><strong>b.</strong> Ban Quản trị phân công nhân sự kế toán mở sổ sách theo dõi, lập báo cáo quyết toán bảo trì cả năm trước ngày Hội nghị nhà chung cư thường niên 01 tháng.</li>
+                            </ul>
+                            <p><strong>3.</strong> Mọi khoản thu, chi phải có đầy đủ chứng từ hợp lý, hợp lệ trong thời hạn 30 ngày kể từ ngày thực hiện.</p>
+                            <p><strong>4.</strong> Trưởng Ban Quản trị và các đồng chủ tài khoản có trách nhiệm kịp thời ký duyệt các chứng từ thanh quyết toán bảo trì đã được thông qua.</p>
+                            <p><strong>5.</strong> Trường hợp đã có Nghị quyết của Ban Quản trị chấp thuận thanh quyết toán cho nhà thầu đúng quy định nhưng có thành viên là đồng chủ tài khoản không ký hoặc cố tình gây chậm trễ không có lý do chính đáng, Ban Quản trị có quyền lập biên bản và ủy quyền cho thành viên Ban Quản trị khác thay thế thực hiện giao dịch theo quy định pháp luật; thành viên gây chậm trễ phải chịu hoàn toàn trách nhiệm trước Hội nghị nhà chung cư và bồi thường nếu gây thiệt hại.</p>
+                            <p><strong>6.</strong> Đối với các hạng mục bảo trì đột xuất ngoài kế hoạch có giá trị <strong>dưới 50.000.000 VNĐ/lần</strong>, thực hiện duyệt chi theo khoản 2 Điều 8 Quy chế này.</p>
+                            <p><strong>7. Bảo trì cấp bách:</strong> Khi phát sinh sự cố cấp bách đe dọa an toàn tính mạng, tài sản và sinh hoạt của cư dân (mất điện/nước diện rộng, từ 02 thang máy trở lên ngừng hoạt động, sự cố hệ thống PCCC...), Ban Quản trị được quyền quyết định sử dụng Quỹ Bảo trì để xử lý ngay mà không cần chờ họp Hội nghị nhà chung cư, với điều kiện thông báo rộng rãi bằng chứng về tính cấp bách cho cư dân và được tối thiểu <strong>75% thành viên Ban Quản trị</strong> biểu quyết thông qua bằng Nghị quyết.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_16',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 16',
+                        title: 'Thủ tục rút tiền, chuyển khoản kinh phí bảo trì',
+                        content: `
+                            <p><strong>1.</strong> Việc rút tiền, chuyển khoản phải có đủ chữ ký của các đồng chủ tài khoản (trừ trường hợp quy định tại khoản 5 Điều 15 Quy chế này).</p>
+                            <p><strong>2.</strong> Việc tạm ứng, thanh quyết toán công tác bảo trì chỉ được phép chi từ Tài khoản kinh phí bảo trì.</p>
+                            <p><strong>3. Hồ sơ rút tiền/chuyển khoản gồm:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Văn bản đề nghị của Ban Quản trị nêu rõ lý do và số tiền chuyển;</li>
+                                <li><strong>b.</strong> Biên bản cuộc họp/Nghị quyết Ban Quản trị về nội dung rút kinh phí bảo trì;</li>
+                                <li><strong>c.</strong> Kế hoạch bảo trì đã được Hội nghị nhà chung cư thông qua (hoặc hồ sơ bảo trì đột xuất theo khoản 5 Điều 33 Quy chế ban hành kèm theo Thông tư 05/2024/TT-BXD);</li>
+                                <li><strong>d.</strong> Hợp đồng bảo trì ký với đơn vị đủ năng lực (hoặc hợp đồng ủy quyền chi hộ cho Đơn vị quản lý vận hành);</li>
+                                <li><strong>e.</strong> Đối với trường hợp thanh toán hoàn tất: Hồ sơ nghiệm thu hoàn thành công việc, Biên bản thanh lý hợp đồng, Hóa đơn tài chính hợp lệ (hóa đơn điện tử) và Giấy đề nghị thanh toán của nhà thầu.</li>
+                            </ul>
+                            <p><strong>4. Hạn mức thanh toán không dùng tiền mặt:</strong> Việc thanh toán bằng tiền mặt chỉ áp dụng đối với các khoản chi có giá trị <strong>không vượt quá 5.000.000 VNĐ/lần</strong> (Năm triệu đồng/lần). Các khoản chi có giá trị <strong>trên 5.000.000 VNĐ/lần</strong> bắt buộc phải thanh toán bằng hình thức chuyển khoản qua tài khoản ngân hàng của đơn vị thực hiện bảo trì.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_17',
+                        chapter: 'MỤC III: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG QUỸ BẢO TRÌ',
+                        code: 'Điều 17',
+                        title: 'Báo cáo liên quan đến Quỹ Bảo trì',
+                        content: `
+                            <p><strong>1.</strong> Ban Quản trị và Đơn vị quản lý vận hành có trách nhiệm lưu trữ đầy đủ hồ sơ, chứng từ gốc liên quan đến Quỹ Bảo trì.</p>
+                            <p><strong>2. Hàng quý</strong>, Ban Quản trị tổng hợp, thẩm tra báo cáo thu – chi và sao kê tài khoản Quỹ Bảo trì, niêm yết công khai tại bảng tin các tòa nhà và cổng thông tin điện tử của cư dân.</p>
+                            <p><strong>3. Hàng năm</strong>, Ban Quản trị lập báo cáo tổng hợp tình hình thu – chi kinh phí bảo trì trình bày tại Hội nghị nhà chung cư. Trường hợp Hội nghị nhà chung cư quyết định kiểm toán độc lập, chi phí kiểm toán được thanh toán từ kinh phí bảo trì.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_18',
+                        chapter: 'MỤC IV: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG KINH PHÍ QUẢN LÝ VẬN HÀNH VÀ NGÂN SÁCH HOẠT ĐỘNG BQT',
+                        code: 'Điều 18',
+                        title: 'Các nguồn kinh phí quản lý, vận hành tòa nhà',
+                        content: `
+                            <p><strong>1. Phí dịch vụ quản lý, vận hành:</strong></p>
+                            <ul>
+                                <li><strong>a.</strong> Chủ sở hữu, người sử dụng căn hộ, Chủ đầu tư và chủ sở hữu các phần diện tích khác có trách nhiệm đóng góp phí dịch vụ quản lý vận hành hàng tháng theo mức giá được Hội nghị nhà chung cư thông qua. Đối với căn hộ đã bàn giao nhưng chưa có người ở vẫn phải đóng phí theo quy định;</li>
+                                <li><strong>b.</strong> Phí dịch vụ được tính theo đồng/m<sup>2</sup> diện tích sử dụng ghi trên Giấy chứng nhận hoặc Hợp đồng mua bán/Biên bản bàn giao căn hộ.</li>
+                            </ul>
+                            <p><strong>2. Phí trông giữ xe ô tô, xe máy và các phương tiện khác:</strong> Xác định theo khung giá của UBND tỉnh và thỏa thuận trong Hợp đồng dịch vụ quản lý vận hành.</p>
+                            <p><strong>3. Các nguồn thu hợp pháp khác từ khai thác phần sở hữu chung:</strong> Thu từ cho thuê mặt bằng kinh doanh/tiện ích chung, vị trí quảng cáo thang máy/sảnh, trạm phát sóng viễn thông (BTS), điểm đặt máy ATM, phí sử dụng dịch vụ gia tăng, tiền thu từ thanh lý vật tư phế liệu thu hồi hợp pháp của tòa nhà, tiền phạt vi phạm nội quy (nếu có) và lãi tiền gửi từ tài khoản vận hành.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_19',
+                        chapter: 'MỤC IV: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG KINH PHÍ QUẢN LÝ VẬN HÀNH VÀ NGÂN SÁCH HOẠT ĐỘNG BQT',
+                        code: 'Điều 19',
+                        title: 'Quản lý, thu nộp kinh phí quản lý, vận hành',
+                        content: `
+                            <p><strong>1.</strong> Tất cả các khoản thu, chi liên quan đến kinh phí quản lý vận hành và khai thác tiện ích chung phải có đầy đủ hóa đơn điện tử, chứng từ hợp lệ theo Nghị định 123/2020/NĐ-CP và Nghị định 70/2025/NĐ-CP.</p>
+                            <p><strong>2.</strong> Ban Quản trị ủy quyền cho Đơn vị quản lý vận hành thực hiện thu phí dịch vụ quản lý vận hành hàng tháng từ cư dân. Định kỳ hàng tháng, Đơn vị quản lý vận hành thông báo phí trước ngày 05 và cư dân có trách nhiệm thanh toán trong thời hạn 15 ngày kể từ ngày thông báo. Trường hợp quá thời hạn chưa nộp phí, Đơn vị quản lý vận hành báo cáo Ban Quản trị để áp dụng các biện pháp đôn đốc, tạm ngừng cung cấp dịch vụ tiện ích theo Nội quy nhà chung cư và quy định pháp luật.</p>
+                            <p><strong>3.</strong> Đối với các khoản thu từ khai thác phần diện tích/tiện ích chung (quảng cáo, trạm BTS, mặt bằng...), Ban Quản trị trực tiếp quản lý tại tài khoản riêng của Ban Quản trị, thực hiện xuất hóa đơn, kê khai nộp thuế đầy đủ và công khai định kỳ 06 tháng/lần cho cư dân.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_20',
+                        chapter: 'MỤC IV: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG KINH PHÍ QUẢN LÝ VẬN HÀNH VÀ NGÂN SÁCH HOẠT ĐỘNG BQT',
+                        code: 'Điều 20',
+                        title: 'Nội dung sử dụng kinh phí quản lý vận hành và Định mức Ngân sách Ban Quản trị',
+                        content: `
+                            <p><strong>1. Nguyên tắc sử dụng:</strong> Kinh phí quản lý vận hành được hạch toán trên cơ sở thu đủ bù chi, có trích lập dự phòng từ <strong>01% đến 03%</strong> để đảm bảo vận hành ổn định và xử lý các tình huống phát sinh.</p>
+                            <p><strong>2. Chi phí trực tiếp phục vụ vận hành:</strong> Tiền lương, BHXH của nhân sự BQL, bảo vệ, vệ sinh, kỹ thuật, cây xanh; chi phí điện, nước, nhiên liệu máy phát điện khu vực chung; chi phí thu gom rác, quan trắc môi trường; mua bảo hiểm cháy nổ bắt buộc; diễn tập PCCC; diệt côn trùng; thau rửa bể nước định kỳ; văn phòng phẩm BQL và các dịch vụ vận hành khác theo Hợp đồng dịch vụ quản lý vận hành.</p>
+                            <p><strong>3. Định mức Ngân sách hoạt động, Thù lao BQT và Chi phí Kế toán – Thuế (Nhiệm kỳ 2027 – 2030):</strong></p>
+                            <ul>
+                                <li><strong>Tổng ngân sách định kỳ của Ban Quản trị:</strong> Được Hội nghị nhà chung cư thông qua ở mức <strong>10.000.000 VNĐ/tháng</strong> (Mười triệu đồng/tháng), trích từ nguồn kinh phí quản lý vận hành và nguồn thu khai thác tiện ích chung tại Điều 18 Quy chế này.</li>
+                                <li><strong>Cơ cấu phân bổ chi tiết hàng tháng:</strong>
+                                    <br/><strong>a. Chi phí dịch vụ Kế toán – Thuế chuyên nghiệp:</strong> <strong>1.500.000 VNĐ/tháng</strong> (Một triệu năm trăm nghìn đồng/tháng) để thuê đơn vị/chuyên viên kế toán thực hiện trọn gói việc hạch toán sổ sách, lập tờ khai thuế định kỳ và lập Báo cáo tài chính cuối năm cho Ban Quản trị.
+                                    <br/><strong>b. Thù lao thành viên BQT và Chi phí hành chính của BQT:</strong> <strong>8.500.000 VNĐ/tháng</strong> (Tám triệu năm trăm nghìn đồng/tháng) dùng để chi trả thù lao trách nhiệm cho các thành viên Ban Quản trị và chi phí hành chính (văn phòng phẩm, in ấn tài liệu họp, tiếp khách cơ quan chức năng, duy trì chữ ký số Token, phần mềm hóa đơn điện tử...).
+                                </li>
+                                <li><strong>Nguyên tắc chi trả thù lao thành viên BQT:</strong> Mức phân bổ thù lao cụ thể cho từng chức danh (Trưởng ban, Phó ban, Ủy viên) do tập thể Ban Quản trị thống nhất bằng văn bản trên cơ sở khối lượng công việc thực tế và <strong>tuân thủ nghiêm ngặt điều kiện hưởng thù lao tại Quy chế hoạt động BQT</strong> (thành viên không tham gia họp định kỳ, không tham gia xử lý công việc chung mà không có lý do chính đáng sẽ bị cắt giảm hoặc không được chi trả thù lao của kỳ đó).</li>
+                                <li><strong>Kết chuyển chênh lệch:</strong> Phần kinh phí hành chính trong gói 8.500.000 VNĐ/tháng nếu không chi hết trong tháng sẽ được kết chuyển lũy kế sang các tháng tiếp theo để phục vụ công tác tổ chức Hội nghị nhà chung cư thường niên.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_21',
+                        chapter: 'MỤC IV: QUY ĐỊNH VỀ QUẢN LÝ SỬ DỤNG KINH PHÍ QUẢN LÝ VẬN HÀNH VÀ NGÂN SÁCH HOẠT ĐỘNG BQT',
+                        code: 'Điều 21',
+                        title: 'Lựa chọn Đơn vị Quản lý vận hành và Hợp đồng dịch vụ',
+                        content: `
+                            <p><strong>1.</strong> Việc lựa chọn Đơn vị quản lý vận hành thực hiện thông qua Hội nghị nhà chung cư theo quy định của Luật Nhà ở 2023 và Thông tư 05/2024/TT-BXD.</p>
+                            <p><strong>2.</strong> Hợp đồng dịch vụ quản lý vận hành có thời hạn tối thiểu 12 tháng và tối đa bằng nhiệm kỳ của Ban Quản trị (03 năm), bao gồm đầy đủ các nội dung quy định tại Điều 29 Quy chế quản lý, sử dụng nhà chung cư ban hành kèm theo Thông tư 05/2024/TT-BXD.</p>
+                            <p><strong>3.</strong> Việc nghiệm thu, thanh toán, quyết toán và thanh lý hợp đồng dịch vụ quản lý vận hành được thực hiện theo đúng thỏa thuận trong hợp đồng và quy định của pháp luật dân sự.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_22',
+                        chapter: 'MỤC V: QUY ĐỊNH VỀ QUẢN LÝ VÀ SỬ DỤNG QUỸ CỘNG ĐỒNG',
+                        code: 'Điều 22',
+                        title: 'Tên gọi, Mục đích và Nguyên tắc của Quỹ Cộng đồng',
+                        content: `
+                            <p><strong>1. Tên gọi:</strong> Quỹ Cộng đồng Nhà chung cư Ecohome Nhơn Bình (gọi tắt là <strong>"Quỹ Cộng đồng"</strong>).</p>
+                            <p><strong>2. Mục đích:</strong> Xây dựng tinh thần đoàn kết, tương thân tương ái; tổ chức các hoạt động văn hóa, lễ hội thiếu nhi (1/6, Trung thu), trang trí Lễ Tết, mừng thọ người cao tuổi, khen thưởng khuyến học; thăm hỏi, cứu trợ khẩn cấp các hộ cư dân gặp hoàn cảnh đặc biệt khó khăn, hoạn nạn, thiên tai và bổ sung các trang thiết bị, tiện ích cộng đồng không thuộc phạm vi chi của Quỹ Bảo trì và Quỹ Vận hành.</p>
+                            <p><strong>3. Nguyên tắc độc lập:</strong> Quỹ Cộng đồng hoạt động hoàn toàn tự nguyện, phi lợi nhuận, mở tài khoản riêng biệt; <strong>không chi trả thù lao</strong> cho thành viên Ban Quản trị hay Ban điều hành Quỹ và <strong>không sử dụng</strong> để chi cho các hoạt động hành chính, kế toán hay thuế của Ban Quản trị.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_23',
+                        chapter: 'MỤC V: QUY ĐỊNH VỀ QUẢN LÝ VÀ SỬ DỤNG QUỸ CỘNG ĐỒNG',
+                        code: 'Điều 23',
+                        title: 'Nguồn thu, Định mức chi và Giám sát Quỹ Cộng đồng',
+                        content: `
+                            <p><strong>1. Nguồn thu:</strong> Đóng góp tự nguyện (xã hội hóa) của cư dân, mạnh thường quân; tài trợ theo chuyên đề; tiền lãi từ tài khoản Quỹ Cộng đồng và một phần tỷ lệ trích từ nguồn thu khai thác tiện ích chung (nếu được Hội nghị nhà chung cư thông qua).</p>
+                            <p><strong>2. Định mức chi thăm hỏi, hiếu hỉ cơ bản:</strong></p>
+                            <ul>
+                                <li><strong>Việc Hiếu (cư dân thường trú qua đời tại căn hộ):</strong> Vòng hoa và tiền phúng viếng tối đa <strong>500.000 VNĐ/trường hợp</strong>.</li>
+                                <li><strong>Thăm hỏi ốm đau nặng, tai nạn, hoàn cảnh đặc biệt khó khăn:</strong> Từ <strong>500.000 VNĐ – 2.000.000 VNĐ/trường hợp</strong>.</li>
+                                <li><strong>Mừng thọ Người cao tuổi (tròn 70, 75, 80, 85, 90, 95, 100 tuổi):</strong> Từ <strong>300.000 VNĐ – 500.000 VNĐ/cụ</strong>.</li>
+                            </ul>
+                            <p><strong>3. Thẩm quyền duyệt chi Quỹ Cộng đồng:</strong> Khoản chi dưới 2.000.000 VNĐ do Trưởng ban phê duyệt; khoản chi từ 2.000.000 VNĐ đến dưới 10.000.000 VNĐ phải được trên 50% thành viên Ban Quản trị/Ban điều hành Quỹ thông qua; khoản chi từ 10.000.000 VNĐ trở lên (hoặc mua sắm tiện ích cộng đồng) phải lập dự toán công khai lấy ý kiến cư dân.</p>
+                            <p><strong>4. Công khai và Giám sát:</strong> Có sự tham gia giám sát của Đại diện cư dân uy tín tại các tòa nhà; quyết toán công khai trong vòng <strong>07 ngày</strong> sau mỗi sự kiện chuyên đề và báo cáo định kỳ <strong>06 tháng/lần</strong> trên bảng tin tòa nhà và nhóm thông tin cư dân. <em>(Chi tiết thực hiện theo Quy chế quản lý và sử dụng Quỹ Cộng đồng ban hành kèm theo).</em></p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_24',
+                        chapter: 'MỤC VI: XỬ LÝ VI PHẠM VÀ ĐIỀU KHOẢN THI HÀNH',
+                        code: 'Điều 24',
+                        title: 'Xử lý vi phạm',
+                        content: `
+                            <p><strong>1. Đối với Ban Quản trị và thành viên Ban Quản trị:</strong> Trường hợp có hành vi vi phạm quy định về quản lý, sử dụng phí dịch vụ, kinh phí bảo trì hoặc Quỹ Cộng đồng, tùy theo mức độ vi phạm sẽ bị xử lý theo quy định của pháp luật, bao gồm: <em>(1)</em> Bị bãi miễn hoặc thay thế theo quyết định của Hội nghị nhà chung cư; <em>(2)</em> Bị xử phạt vi phạm hành chính theo quy định của Chính phủ về xử phạt vi phạm hành chính trong lĩnh vực quản lý nhà ở; <em>(3)</em> Trường hợp có dấu hiệu tội phạm sẽ bị truy cứu trách nhiệm hình sự theo quy định của pháp luật.</p>
+                            <p><strong>2. Đối với Đơn vị quản lý vận hành và các nhà thầu phụ:</strong> Nếu vi phạm quy định quản lý tài chính, tùy theo mức độ sẽ bị chấm dứt hợp đồng, xử phạt vi phạm hành chính hoặc truy cứu trách nhiệm hình sự theo quy định pháp luật.</p>
+                            <p><strong>3. Đối với cá nhân lợi dụng chức vụ, quyền hạn:</strong> Người lợi dụng chức vụ, quyền hạn làm trái quy định gây thất thoát tài chính sẽ bị xử lý kỷ luật, xử phạt hành chính hoặc truy cứu trách nhiệm hình sự.</p>
+                            <p><strong>4. Trách nhiệm bồi thường thiệt hại:</strong> Tổ chức, cá nhân có hành vi vi phạm gây thiệt hại về tài chính phải bồi thường toàn bộ thiệt hại theo quy định của pháp luật dân sự.</p>
+                        `
+                    },
+                    {
+                        id: 'tc_dieu_25',
+                        chapter: 'MỤC VI: XỬ LÝ VI PHẠM VÀ ĐIỀU KHOẢN THI HÀNH',
+                        code: 'Điều 25',
+                        title: 'Điều khoản thi hành',
+                        content: `
+                            <p><strong>1.</strong> Quy chế này gồm VI Mục, 25 Điều, đã được Hội nghị nhà chung cư Ecohome Nhơn Bình thông qua ngày … tháng … năm 2027 và có hiệu lực thi hành kể từ ngày ký ban hành, thay thế cho Quy chế Thu, chi tài chính ban hành ngày 03/12/2025.</p>
+                            <p><strong>2.</strong> Chủ đầu tư, Ban Quản trị, Đơn vị quản lý vận hành, các Chủ sở hữu, Người sử dụng nhà chung cư Ecohome Nhơn Bình và các tổ chức, cá nhân có liên quan chịu trách nhiệm thi hành Quy chế này.</p>
+                            <p><strong>3.</strong> Các nội dung chưa được quy định tại Quy chế này hoặc trường hợp quy định pháp luật có sự thay đổi thì áp dụng theo quy định của pháp luật hiện hành.</p>
                         `
                     }
                 ]
@@ -1264,6 +1533,14 @@
                     for (const key of Object.keys(DEFAULT_REGULATIONS_DATA)) {
                         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ecohome_regulations', key), DEFAULT_REGULATIONS_DATA[key]);
                     }
+                } else {
+                    // Tự động nâng cấp mục Quy chế Tài chính BQT lên bản đầy đủ 2027-2030 (25 Điều) nếu đang lưu bản cũ
+                    const existingTc = initialSnap.docs.find(d => d.id === 'tai_chinh');
+                    const existingTcData = existingTc ? existingTc.data() : null;
+                    const hasFull2027 = existingTcData && Array.isArray(existingTcData.clauses) && existingTcData.clauses.some(c => c.id === 'tc_dieu_25');
+                    if (!hasFull2027) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ecohome_regulations', 'tai_chinh'), DEFAULT_REGULATIONS_DATA.tai_chinh);
+                    }
                 }
 
                 // Khởi tạo cấu hình tự động cập nhật nếu chưa có
@@ -1460,18 +1737,26 @@
         // 5. ĐỘNG CƠ TỰ ĐỘNG CẬP NHẬT & BỔ SUNG QUY CHẾ (AUTO-UPDATE ENGINE)
         // ============================================================================
         function computeDocStats(docData) {
-            if (!docData || !Array.isArray(docData.clauses)) return { chapters: 0, articles: 0 };
+            if (!docData || !Array.isArray(docData.clauses)) return { sectionLabel: 'Chương', chapters: 0, articles: 0 };
             const chapterSet = new Set();
+            let hasMuc = false;
             let articleCount = 0;
             docData.clauses.forEach(c => {
-                if (c.chapter && c.chapter.toUpperCase().includes('CHƯƠNG')) {
-                    chapterSet.add(c.chapter.trim());
+                if (c.chapter) {
+                    const upper = c.chapter.toUpperCase();
+                    if (upper.includes('CHƯƠNG')) {
+                        chapterSet.add(c.chapter.trim());
+                    } else if (upper.includes('MỤC')) {
+                        hasMuc = true;
+                        chapterSet.add(c.chapter.trim());
+                    }
                 }
                 if (c.code && c.code.toLowerCase().startsWith('điều')) {
                     articleCount++;
                 }
             });
             return {
+                sectionLabel: hasMuc ? 'Mục' : 'Chương',
                 chapters: chapterSet.size,
                 articles: articleCount || docData.clauses.length
             };
@@ -1739,8 +2024,8 @@
                 let subText = docData.subtitle || '';
                 if (autoUpdateConfig.autoNumbering) {
                     const stats = computeDocStats(docData);
-                    const cleanBase = subText.replace(/\s*\(Gồm\s+\d+\s+Chương,\s+\d+\s+Điều\)\.?$/i, '').replace(/\.$/, '');
-                    subText = `${cleanBase}. (Gồm ${stats.chapters} Chương, ${stats.articles} Điều)`;
+                    const cleanBase = subText.replace(/\s*\(Gồm\s+\d+\s+(?:Chương|Mục),\s+\d+\s+Điều\)\.?$/i, '').replace(/\.$/, '');
+                    subText = `${cleanBase}. (Gồm ${stats.chapters} ${stats.sectionLabel}, ${stats.articles} Điều)`;
                 }
                 subEl.textContent = subText;
             }
@@ -2549,7 +2834,7 @@
                     <div class="divider"></div>
                 </div>
                 <div class="doc-title">${escapeHTML(doc.title)}</div>
-                <div class="doc-subtitle">${escapeHTML(doc.subtitle)} (Phiên bản v${doc.version || '1.0'} • Gồm ${stats.chapters} Chương, ${stats.articles} Điều)</div>
+                <div class="doc-subtitle">${escapeHTML(doc.subtitle)} (Phiên bản v${doc.version || '1.0'} • Gồm ${stats.chapters} ${stats.sectionLabel}, ${stats.articles} Điều)</div>
                 ${clausesHtml}
                 <table class="sign-table">
                     <tr>
