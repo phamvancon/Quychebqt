@@ -36,6 +36,9 @@
                     }
                 }
             }
+        };
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
     </script>
     <style>
@@ -171,12 +174,12 @@
 
             <!-- Thanh chuyển đổi các bộ Quy chế & Bộ lọc -->
             <div class="pb-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <!-- Tabs chuyển văn bản & Nút Upload File Quy chế bổ sung -->
+                <!-- Tabs chuyển văn bản & Nút Upload File Quy chế bổ sung (Chỉ hiển thị khi đã đăng nhập Admin) -->
                 <div class="flex items-center gap-2 w-full lg:w-auto overflow-x-auto">
                     <div id="docTabsContainer" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto gap-1 shrink-0 max-w-full">
                         <!-- Tabs sẽ được render bằng JS -->
                     </div>
-                    <button onclick="openUploadRegulationModal('new_category')" title="Tải lên file Word/PDF để tạo Danh mục Quy chế bổ sung" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0">
+                    <button id="headerUploadRegBtn" onclick="openUploadRegulationModal('new_category')" title="Chỉ Admin: Tải lên file Word/PDF để tạo Danh mục Quy chế bổ sung" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-file-arrow-up"></i>
                         <span>+ Up file Quy chế</span>
                     </button>
@@ -247,6 +250,9 @@
                             <div id="adminBannerQuickAction" class="hidden pt-2 mt-1.5 border-t border-white/20 flex flex-col gap-1.5">
                                 <button onclick="openClauseEditorModal()" class="w-full py-1.5 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
                                     <i class="fa-solid fa-plus"></i> Thêm Điều khoản mới
+                                </button>
+                                <button onclick="openUploadRegulationModal('append_existing')" class="w-full py-1.5 px-2.5 rounded-lg bg-white/90 hover:bg-white text-eco-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                                    <i class="fa-solid fa-file-arrow-up"></i> Up file bổ sung vào mục này
                                 </button>
                             </div>
                         </div>
@@ -394,7 +400,7 @@
                 </button>
             </div>
             <form onsubmit="verifyAdminPassword(event)" class="p-5 space-y-4">
-                <p class="text-xs text-slate-600">Nhập mã PIN quản trị của BQT để cấu hình cập nhật quy chế tự động, thêm/bớt danh mục, sửa điều khoản và xuất dữ liệu.</p>
+                <p class="text-xs text-slate-600">Nhập mã PIN quản trị của BQT để cấu hình cập nhật quy chế tự động, tải lên file Quy chế bổ sung, sửa điều khoản và xuất dữ liệu.</p>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Mã PIN Admin <span class="text-red-500">*</span></label>
                     <input type="password" id="adminPasswordInput" required placeholder="Nhập mã PIN..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm outline-none tracking-widest font-mono">
@@ -421,7 +427,7 @@
                             <h3 class="font-bold text-base">Trung Tâm Quản Trị Chuyên Sâu (Admin)</h3>
                             <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">BQT ECOHOME</span>
                         </div>
-                        <p class="text-xs text-slate-400">Cấu hình cập nhật quy chế tự động, biên tập điều khoản & xuất dữ liệu cư dân</p>
+                        <p class="text-xs text-slate-400">Cấu hình cập nhật quy chế tự động, tải file quy chế bổ sung, biên tập điều khoản & xuất dữ liệu</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -446,7 +452,7 @@
                     <i class="fa-solid fa-file-pen text-blue-600 mr-1.5"></i>3. Sửa / Xóa Điều khoản
                 </button>
                 <button onclick="switchAdminTab('categories')" id="admintab-categories" class="admin-subtab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                    <i class="fa-solid fa-folder-tree text-amber-600 mr-1.5"></i>4. Danh mục Quy chế
+                    <i class="fa-solid fa-folder-tree text-amber-600 mr-1.5"></i>4. Danh mục & Up File
                 </button>
             </div>
 
@@ -504,7 +510,7 @@
         </div>
     </div>
 
-    <!-- Modal 5.5: Upload File Quy Chế Bổ Sung (.docx, .pdf, .txt) -->
+    <!-- Modal 5.5: Upload File Quy Chế Bổ Sung (.docx, .pdf, .txt) - CHỈ ADMIN -->
     <div id="uploadRegulationModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-modal">
             <div class="p-4 sm:p-5 bg-eco-700 text-white flex items-center justify-between shrink-0">
@@ -512,7 +518,7 @@
                     <i class="fa-solid fa-file-arrow-up text-xl text-eco-200"></i>
                     <div>
                         <h3 class="font-bold text-base">Tải Lên File Quy Chế Bổ Sung (Word / PDF / TXT)</h3>
-                        <p class="text-xs text-eco-100">Hệ thống tự động bóc tách file thành từng Chương & Điều khoản để lấy ý kiến</p>
+                        <p class="text-xs text-eco-100">Chỉ Quản trị viên (Admin): Hệ thống tự động bóc tách file thành từng Chương & Điều khoản</p>
                     </div>
                 </div>
                 <button onclick="closeUploadRegulationModal()" class="text-white/80 hover:text-white p-1">
@@ -1182,6 +1188,13 @@
         // Nhật ký các lần tự động cập nhật / bổ sung quy chế (đồng bộ Firestore)
         let autoUpdateChangelog = [];
 
+        // Trạng thái tạm của file quy chế đang được Admin tải lên & bóc tách
+        let parsedUploadState = {
+            fileName: '',
+            fileExt: '',
+            clauses: []
+        };
+
         // Lưu trạng thái mở khung bình luận & bản nháp đang gõ để không bị mất khi đồng bộ realtime
         const openDiscussionIds = new Set();
         const draftInputsCache = {};
@@ -1279,7 +1292,6 @@
                 onSnapshot(changelogColRef, (snapshot) => {
                     const logs = [];
                     snapshot.forEach(s => logs.push(s.data()));
-                    // Sắp xếp mới nhất lên đầu trong JS (RULE 2: không dùng orderBy trong query)
                     logs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                     autoUpdateChangelog = logs;
                     updateChangelogBadge();
@@ -1303,7 +1315,6 @@
                         const newMap = {};
                         loadedDocs.forEach(item => {
                             if (item && item.id) {
-                                // Bổ sung shortTabTitle mặc định nếu dữ liệu cũ trên Firestore chưa có
                                 if (!item.shortTabTitle && DEFAULT_REGULATIONS_DATA[item.id]) {
                                     item.shortTabTitle = DEFAULT_REGULATIONS_DATA[item.id].shortTabTitle;
                                 }
@@ -1420,9 +1431,10 @@
         }
 
         // ============================================================================
-        // 4. KHỞI TẠO ỨNG DỤNG AN TOÀN (FIX LỖI MODULE WINDOW.ONLOAD)
+        // 4. KHỞI TẠO ỨNG DỤNG AN TOÀN
         // ============================================================================
         function initApp() {
+            registerGlobalHandlers();
             renderDocTabs();
             updateDocBanner();
             updateAutoUpdateStatusUI();
@@ -1472,27 +1484,6 @@
             docData.lastAutoUpdatedAt = formatNowVietnam();
         }
 
-        function updateDocBanner() {
-            const docData = REGULATIONS_DATA[currentDocId];
-            if (!docData) return;
-            const stats = computeDocStats(docData);
-            const autoStatsText = autoUpdateConfig.autoNumbering
-                ? ` Gồm ${String(stats.chapters).padStart(2, '0')} Chương, ${String(stats.articles).padStart(2, '0')} Điều.`
-                : '';
-
-            document.getElementById('bannerTag').textContent = docData.tag || '';
-            document.getElementById('bannerTitle').textContent = docData.title || '';
-            document.getElementById('bannerSubtitle').textContent = `${docData.subtitle || ''}${autoStatsText}${docData.lastAutoUpdatedAt ? ' • Cập nhật gần nhất: ' + docData.lastAutoUpdatedAt : ''}`;
-            document.getElementById('bannerVersion').textContent = `Phiên bản v${docData.version || '1.0'}`;
-        }
-
-        /**
-         * Thực thi cập nhật hoặc bổ sung tự động một đề xuất vào Quy chế
-         * @param {string} docKey - Mã văn bản quy chế
-         * @param {string} clauseId - Mã điều khoản chứa đề xuất
-         * @param {string} commentId - Mã bình luận đề xuất
-         * @param {string} triggerSource - 'auto_threshold' | 'auto_bqt' | 'admin_manual' | 'admin_batch'
-         */
         function executeAutoUpdateFromComment(docKey, clauseId, commentId, triggerSource = 'auto_threshold') {
             const docData = REGULATIONS_DATA[docKey];
             const fb = feedbackStore[clauseId];
@@ -1510,7 +1501,6 @@
             const nowStr = formatNowVietnam();
             let logEntry = null;
 
-            // Trường hợp 1: Đề xuất bổ sung thành một Điều khoản mới hoàn toàn
             if (cmt.type === 'supplement_new') {
                 const stats = computeDocStats(docData);
                 const nextArticleNum = stats.articles + 1;
@@ -1528,7 +1518,6 @@
                     content: `<div class="auto-updated-highlight"><p><strong>[Tự động bổ sung ngày ${nowStr} – Theo đề xuất của ${escapeHTML(cmt.author)} (${escapeHTML(cmt.role)})]:</strong></p><p>${escapeHTML(textToApply)}</p></div>`
                 };
 
-                // Chèn ngay sau điều khoản hiện tại
                 const currentIdx = docData.clauses.findIndex(c => c.id === clauseId);
                 if (currentIdx !== -1) {
                     docData.clauses.splice(currentIdx + 1, 0, newClauseObj);
@@ -1555,7 +1544,6 @@
                     reverted: false
                 };
             } else {
-                // Trường hợp 2: Bổ sung / Sửa đổi trực tiếp vào Điều khoản hiện tại
                 const prevContent = clause.content;
                 const labelPrefix = cmt.type === 'revise' ? 'Cập nhật điều chỉnh tự động' : 'Bổ sung tự động';
                 const additionHtml = `<div class="auto-updated-highlight" data-log-cmt="${cmt.id}"><p><strong>[${labelPrefix} – ${nowStr} | Theo đề xuất của ${escapeHTML(cmt.author)} (${escapeHTML(cmt.role)})]:</strong> ${escapeHTML(textToApply)}</p></div>`;
@@ -1583,15 +1571,12 @@
                 };
             }
 
-            // Đánh dấu bình luận đã được tự động áp dụng
             cmt.applied = true;
             cmt.appliedAt = nowStr;
             cmt.appliedTrigger = triggerSource;
 
-            // Nâng số phiên bản văn bản
             bumpDocumentVersion(docData);
 
-            // Lưu nhật ký & đồng bộ Firestore
             autoUpdateChangelog.unshift(logEntry);
             updateChangelogBadge();
             updateDocBanner();
@@ -1604,9 +1589,6 @@
             return true;
         }
 
-        /**
-         * Kiểm tra xem bình luận có đạt điều kiện tự động cập nhật hay chưa
-         */
         function checkAndTriggerAutoUpdate(docKey, clauseId, commentId) {
             if (!autoUpdateConfig.enabled) return false;
             const fb = feedbackStore[clauseId];
@@ -1626,10 +1608,8 @@
             return false;
         }
 
-        /**
-         * Hoàn tác một mục cập nhật tự động (Admin)
-         */
         async function revertChangelogEntry(logId) {
+            if (!isAdminAuthenticated) return;
             const log = autoUpdateChangelog.find(l => l.id === logId);
             if (!log || log.reverted) return;
 
@@ -1655,7 +1635,6 @@
                 persistRegulationDoc(log.docId);
             }
 
-            // Mở lại trạng thái chưa áp dụng cho bình luận gốc
             if (log.sourceClauseId && feedbackStore[log.sourceClauseId]) {
                 const cmt = feedbackStore[log.sourceClauseId].comments.find(c => c.id === log.commentId);
                 if (cmt) {
@@ -1726,10 +1705,10 @@
             const icons = ['fa-users-gear', 'fa-coins', 'fa-hand-holding-heart', 'fa-file-contract', 'fa-scale-balanced'];
 
             container.innerHTML = docKeys.map((key, idx) => {
-                const doc = REGULATIONS_DATA[key];
+                const docData = REGULATIONS_DATA[key];
                 const isActive = key === currentDocId;
                 const iconClass = icons[idx % icons.length];
-                let shortTitle = doc.shortTabTitle || doc.title;
+                let shortTitle = docData.shortTabTitle || docData.title || `Quy chế ${idx + 1}`;
                 if (shortTitle.length > 34) {
                     shortTitle = shortTitle.substring(0, 32) + '...';
                 }
@@ -1740,6 +1719,35 @@
                     </button>
                 `;
             }).join('');
+        }
+
+        function updateDocBanner() {
+            const docData = REGULATIONS_DATA[currentDocId];
+            if (!docData) return;
+
+            const tagEl = document.getElementById('bannerTag');
+            const verEl = document.getElementById('bannerVersion');
+            const titleEl = document.getElementById('bannerTitle');
+            const subEl = document.getElementById('bannerSubtitle');
+            const threshEl = document.getElementById('bannerThresholdDisplay');
+
+            if (tagEl) tagEl.textContent = docData.tag || '';
+            if (verEl) verEl.textContent = `Phiên bản v${docData.version || '1.0'}`;
+            if (titleEl) titleEl.textContent = docData.title || '';
+
+            if (subEl) {
+                let subText = docData.subtitle || '';
+                if (autoUpdateConfig.autoNumbering) {
+                    const stats = computeDocStats(docData);
+                    const cleanBase = subText.replace(/\s*\(Gồm\s+\d+\s+Chương,\s+\d+\s+Điều\)\.?$/i, '').replace(/\.$/, '');
+                    subText = `${cleanBase}. (Gồm ${stats.chapters} Chương, ${stats.articles} Điều)`;
+                }
+                subEl.textContent = subText;
+            }
+
+            if (threshEl) {
+                threshEl.textContent = autoUpdateConfig.voteThreshold;
+            }
         }
 
         function switchDoc(docId) {
@@ -1783,7 +1791,6 @@
 
                 if (totalInteractions > 0) reviewedCount++;
 
-                // Render Mục lục bên trái
                 const tocItem = document.createElement('a');
                 tocItem.href = `#clause-${clause.id}`;
                 tocItem.className = `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition hover:bg-slate-100 ${isAutoUpdated ? 'text-blue-800 bg-blue-50/70' : hasRevise ? 'text-amber-800 bg-amber-50/70' : totalInteractions > 0 ? 'text-eco-800 bg-eco-50/50' : 'text-slate-600'}`;
@@ -1799,7 +1806,6 @@
                 `;
                 tocContainer.appendChild(tocItem);
 
-                // Kiểm tra bộ lọc
                 const matchSearch = !searchQuery ||
                     clause.code.toLowerCase().includes(searchQuery) ||
                     clause.title.toLowerCase().includes(searchQuery) ||
@@ -2163,7 +2169,6 @@
                 showToast('Đã hủy ủng hộ đề xuất.');
             }
 
-            // Kiểm tra xem đã đủ ngưỡng tự động cập nhật Quy chế chưa
             const triggered = checkAndTriggerAutoUpdate(docKey, clauseId, commentId);
             if (!triggered) {
                 renderClauses();
@@ -2229,7 +2234,7 @@
                 text: text,
                 proposedText: proposedText,
                 newClauseTitle: newClauseTitle,
-                upvotes: [formatUserSignature()], // Người đề xuất mặc định là 1 phiếu ủng hộ đầu tiên
+                upvotes: [formatUserSignature()],
                 applied: false,
                 timestamp: formatNowVietnam()
             };
@@ -2238,7 +2243,6 @@
             delete draftInputsCache[clauseId];
             openDiscussionIds.add(clauseId);
 
-            // Kiểm tra chế độ BQT tự động áp dụng ngay hoặc ngưỡng = 1
             let autoApplied = false;
             if (autoUpdateConfig.enabled && (type === 'revise' || type === 'supplement_new')) {
                 if (autoUpdateConfig.allowBqtInstant && currentUser.role === 'Thành viên BQT') {
@@ -2290,7 +2294,8 @@
                 auto_threshold: 'Tự động (Đủ phiếu ủng hộ)',
                 auto_bqt: 'Tự động (Thành viên BQT)',
                 admin_batch: 'Tự động hợp nhất hàng loạt',
-                admin_manual: 'Admin áp dụng trực tiếp'
+                admin_manual: 'Admin áp dụng trực tiếp',
+                admin_file_upload: 'Admin tải lên từ File'
             };
 
             container.innerHTML = autoUpdateChangelog.map(log => `
@@ -2313,10 +2318,10 @@
                         <span class="text-[11px] text-slate-400 shrink-0">${escapeHTML(log.timestamp)}</span>
                     </div>
                     <div class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                        <div class="text-[11px] text-slate-500 mb-1">Đề xuất bởi: <strong class="text-slate-800">${escapeHTML(log.author)}</strong></div>
+                        <div class="text-[11px] text-slate-500 mb-1">Thực hiện bởi: <strong class="text-slate-800">${escapeHTML(log.author)}</strong></div>
                         <div class="italic">"${escapeHTML(log.addedText)}"</div>
                     </div>
-                    ${isAdminAuthenticated && !log.reverted ? `
+                    ${isAdminAuthenticated && !log.reverted && log.previousContent !== undefined ? `
                         <div class="flex justify-end pt-1">
                             <button onclick="revertChangelogEntry('${log.id}')" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
                                 <i class="fa-solid fa-rotate-left mr-1"></i>Hoàn tác cập nhật này
@@ -2455,7 +2460,6 @@
         function triggerPrintWindow(bodyHtml, docTitle) {
             const printWin = window.open('', '_blank', 'width=900,height=800');
             if (!printWin) {
-                // Fallback in trực tiếp qua #printContainer nếu trình duyệt chặn popup
                 const container = document.getElementById('printContainer');
                 if (container) {
                     container.innerHTML = bodyHtml;
@@ -2652,19 +2656,29 @@
             const btn = document.getElementById('adminNavBtn');
             const label = document.getElementById('adminBtnLabel');
             const bannerQuick = document.getElementById('adminBannerQuickAction');
+            const uploadRegBtn = document.getElementById('headerUploadRegBtn');
 
             if (isAdminAuthenticated) {
                 btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition shrink-0';
                 label.textContent = 'Quản trị';
                 if (bannerQuick) bannerQuick.classList.remove('hidden');
+                if (uploadRegBtn) {
+                    uploadRegBtn.classList.remove('hidden');
+                    uploadRegBtn.classList.add('inline-flex');
+                }
             } else {
                 btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 border border-slate-200 text-xs sm:text-sm font-semibold transition shrink-0';
                 label.textContent = 'Admin';
                 if (bannerQuick) bannerQuick.classList.add('hidden');
+                if (uploadRegBtn) {
+                    uploadRegBtn.classList.add('hidden');
+                    uploadRegBtn.classList.remove('inline-flex');
+                }
             }
         }
 
         function openAdminDashboard() {
+            if (!isAdminAuthenticated) return;
             document.getElementById('adminDashboardModal').classList.remove('hidden');
             renderClauses();
             switchAdminTab(currentAdminSubTab);
@@ -2690,129 +2704,126 @@
             else if (tabName === 'categories') renderAdminCategoriesTab();
         }
 
-        // --- TAB 1 ADMIN: CẤU HÌNH & CHẠY CẬP NHẬT QUY CHẾ TỰ ĐỘNG ---
-        function getPendingProposals() {
+        // --- TAB 1 ADMIN: CẬP NHẬT & BỔ SUNG QUY CHẾ TỰ ĐỘNG ---
+        function getPendingProposalsList() {
             const list = [];
             Object.keys(REGULATIONS_DATA).forEach(docKey => {
                 const doc = REGULATIONS_DATA[docKey];
                 doc.clauses.forEach(clause => {
                     const fb = feedbackStore[clause.id];
                     if (!fb) return;
-                    fb.comments.forEach(cmt => {
-                        if ((cmt.type === 'revise' || cmt.type === 'supplement_new') && !cmt.applied) {
+                    fb.comments.forEach(c => {
+                        if ((c.type === 'revise' || c.type === 'supplement_new') && !c.applied) {
                             list.push({
                                 docKey,
                                 docTitle: doc.shortTabTitle || doc.title,
                                 clauseId: clause.id,
                                 clauseCode: clause.code,
                                 clauseTitle: clause.title,
-                                cmt
+                                comment: c
                             });
                         }
                     });
                 });
             });
-            list.sort((a, b) => ((b.cmt.upvotes?.length || 0) - (a.cmt.upvotes?.length || 0)));
             return list;
         }
 
         function renderAdminAutoUpdateTab() {
             const body = document.getElementById('adminTabBody');
-            const pending = getPendingProposals();
+            const pendingProposals = getPendingProposalsList();
 
             body.innerHTML = `
-                <div class="space-y-5">
-                    <!-- Bảng cấu hình Quy tắc Tự động Cập nhật -->
-                    <form onsubmit="saveAutoUpdateSettings(event)" class="bg-purple-50/70 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-6">
+                    <!-- Cấu hình quy tắc tự động cập nhật -->
+                    <form onsubmit="saveAutoUpdateSettingsFromUI(event)" class="bg-purple-50/60 p-4 sm:p-5 rounded-2xl border border-purple-200 space-y-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div>
                                 <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                                     <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
-                                    Cấu hình Cập nhật & Bổ sung Quy chế Tự động
+                                    Cấu hình Quy tắc Cập nhật & Bổ sung Quy chế Tự động
                                 </h4>
-                                <p class="text-xs text-slate-600 mt-0.5">Hệ thống sẽ tự động hợp nhất các đề xuất chỉnh sửa hoặc bổ sung Điều mới vào văn bản khi đạt điều kiện.</p>
+                                <p class="text-xs text-slate-600 mt-0.5">Thiết lập cơ chế tự động hợp nhất ý kiến đề xuất sửa đổi hoặc bổ sung điều khoản mới vào văn bản Quy chế.</p>
                             </div>
-                            <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-purple-200 shadow-sm shrink-0">
-                                <input type="checkbox" id="cfgAutoEnabled" ${autoUpdateConfig.enabled ? 'checked' : ''} class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
-                                <span class="text-xs font-bold text-slate-800">Bật tự động cập nhật</span>
+                            <button type="button" onclick="resetDefaultRegulations()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-semibold transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Khôi phục Quy chế gốc
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-purple-100">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="cfgAutoEnabled" ${autoUpdateConfig.enabled ? 'checked' : ''} class="mt-1 rounded text-purple-600 focus:ring-purple-500">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Bật tự động cập nhật theo ngưỡng đồng thuận</div>
+                                    <div class="text-[11px] text-slate-500">Tự động hợp nhất đề xuất khi đạt đủ số phiếu ủng hộ.</div>
+                                </div>
+                            </label>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Ngưỡng số phiếu ủng hộ tối thiểu</label>
+                                <input type="number" id="cfgVoteThreshold" min="1" max="50" value="${autoUpdateConfig.voteThreshold}" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 outline-none focus:border-purple-600">
+                            </div>
+
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="cfgAllowBqtInstant" ${autoUpdateConfig.allowBqtInstant ? 'checked' : ''} class="mt-1 rounded text-purple-600 focus:ring-purple-500">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Thành viên BQT cập nhật ngay lập tức</div>
+                                    <div class="text-[11px] text-slate-500">Đề xuất từ Thành viên BQT sẽ tự động chèn ngay mà không cần chờ phiếu.</div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="cfgAutoNumbering" ${autoUpdateConfig.autoNumbering ? 'checked' : ''} class="mt-1 rounded text-purple-600 focus:ring-purple-500">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Tự động đếm số Chương / Điều & Phiên bản</div>
+                                    <div class="text-[11px] text-slate-500">Tự động cập nhật thống kê Chương/Điều trên Banner và bản in PDF.</div>
+                                </div>
                             </label>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div class="bg-white p-3 rounded-xl border border-purple-100">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Ngưỡng phiếu ủng hộ tự động</label>
-                                <input type="number" id="cfgVoteThreshold" min="1" max="50" value="${autoUpdateConfig.voteThreshold}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-purple-700 outline-none focus:border-purple-500">
-                                <p class="text-[11px] text-slate-500 mt-1">Đề xuất đạt số phiếu này sẽ tự động cập nhật ngay.</p>
-                            </div>
-                            <div class="bg-white p-3 rounded-xl border border-purple-100 flex flex-col justify-between">
-                                <label class="flex items-start gap-2 cursor-pointer">
-                                    <input type="checkbox" id="cfgBqtInstant" ${autoUpdateConfig.allowBqtInstant ? 'checked' : ''} class="mt-0.5 w-4 h-4 text-purple-600 rounded">
-                                    <div>
-                                        <span class="block text-xs font-bold text-slate-800">Ưu tiên Thành viên BQT</span>
-                                        <span class="text-[11px] text-slate-500">Đề xuất của Thành viên BQT tự động bổ sung ngay không cần chờ đủ phiếu.</span>
-                                    </div>
-                                </label>
-                            </div>
-                            <div class="bg-white p-3 rounded-xl border border-purple-100 flex flex-col justify-between">
-                                <label class="flex items-start gap-2 cursor-pointer">
-                                    <input type="checkbox" id="cfgAutoNumbering" ${autoUpdateConfig.autoNumbering ? 'checked' : ''} class="mt-0.5 w-4 h-4 text-purple-600 rounded">
-                                    <div>
-                                        <span class="block text-xs font-bold text-slate-800">Tự động đếm Chương/Điều</span>
-                                        <span class="text-[11px] text-slate-500">Tự động cập nhật số lượng Chương, Điều và số phiên bản (v1.x).</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <button type="button" onclick="openChangelogModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-blue-700 border border-blue-200 text-xs font-bold transition">
-                                <i class="fa-solid fa-clock-rotate-left mr-1"></i>Xem Nhật ký & Hoàn tác (${autoUpdateChangelog.filter(l => !l.reverted).length})
-                            </button>
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition">
                                 <i class="fa-solid fa-floppy-disk mr-1"></i>Lưu cấu hình tự động
                             </button>
                         </div>
                     </form>
 
-                    <!-- Hàng chờ các đề xuất chưa áp dụng -->
+                    <!-- Danh sách đề xuất đang chờ áp dụng -->
                     <div class="space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <h4 class="font-bold text-slate-900 text-sm">
-                                Đề xuất chỉnh sửa & bổ sung đang chờ hợp nhất (${pending.length})
+                            <h4 class="font-bold text-slate-800 text-sm">
+                                Đề xuất chỉnh sửa / bổ sung đang chờ (${pendingProposals.length})
                             </h4>
-                            ${pending.length > 0 ? `
-                                <button onclick="runBatchAutoUpdateAll()" class="px-4 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition shrink-0">
-                                    <i class="fa-solid fa-bolt"></i> Tự động cập nhật tất cả (${pending.length} đề xuất)
+                            ${pendingProposals.length > 0 ? `
+                                <button onclick="batchAutoApplyAllProposals()" class="px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition shrink-0">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>Tự động cập nhật tất cả (${pendingProposals.length})
                                 </button>
                             ` : ''}
                         </div>
 
-                        ${pending.length === 0 ? `
-                            <div class="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-2xl">
-                                <i class="fa-solid fa-circle-check text-3xl text-eco-400 mb-2"></i>
-                                <p class="text-sm font-medium text-slate-600">Tất cả đề xuất sửa đổi/bổ sung đã được cập nhật hoặc chưa có đề xuất mới.</p>
+                        ${pendingProposals.length === 0 ? `
+                            <div class="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-xl text-xs">
+                                Không có đề xuất nào đang chờ xử lý.
                             </div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${pending.map(item => {
-                                    const upvotes = item.cmt.upvotes ? item.cmt.upvotes.length : 0;
+                                ${pendingProposals.map(item => {
+                                    const upvotes = Array.isArray(item.comment.upvotes) ? item.comment.upvotes.length : 0;
                                     return `
-                                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <div class="space-y-1 min-w-0">
+                                        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <div class="space-y-1">
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.cmt.type === 'supplement_new' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">
-                                                        ${item.cmt.type === 'supplement_new' ? 'Bổ sung Điều mới' : 'Sửa điều khoản'}
-                                                    </span>
-                                                    <span class="text-xs font-bold text-slate-800">${escapeHTML(item.docTitle)} • ${escapeHTML(item.clauseCode)}</span>
-                                                    <span class="text-[11px] font-bold text-blue-700"><i class="fa-solid fa-arrow-up"></i> ${upvotes}/${autoUpdateConfig.voteThreshold} ủng hộ</span>
+                                                    <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">${escapeHTML(item.docTitle)}</span>
+                                                    <span class="font-bold text-xs text-slate-900">${escapeHTML(item.clauseCode)}: ${escapeHTML(item.clauseTitle)}</span>
+                                                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">${upvotes}/${autoUpdateConfig.voteThreshold} phiếu ủng hộ</span>
                                                 </div>
                                                 <div class="text-xs text-slate-700">
-                                                    <strong>${escapeHTML(item.cmt.author)} (${escapeHTML(item.cmt.role)}):</strong>
-                                                    ${escapeHTML(item.cmt.proposedText || item.cmt.text)}
+                                                    <strong>${escapeHTML(item.comment.author)} (${escapeHTML(item.comment.role)}):</strong> ${escapeHTML(item.comment.text)}
                                                 </div>
+                                                ${item.comment.proposedText ? `<div class="text-xs text-amber-900 italic">→ Nội dung đề xuất: "${escapeHTML(item.comment.proposedText)}"</div>` : ''}
                                             </div>
-                                            <button onclick="applyProposedTextToClause('${item.docKey}', '${item.clauseId}', '${item.cmt.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shrink-0 transition">
-                                                <i class="fa-solid fa-check mr-1"></i>Cập nhật ngay
+                                            <button onclick="applyProposedTextToClause('${item.docKey}', '${item.clauseId}', '${item.comment.id}')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shrink-0 transition">
+                                                <i class="fa-solid fa-bolt mr-1"></i>Cập nhật ngay
                                             </button>
                                         </div>
                                     `;
@@ -2824,40 +2835,62 @@
             `;
         }
 
-        function saveAutoUpdateSettings(event) {
+        function saveAutoUpdateSettingsFromUI(event) {
             event.preventDefault();
             autoUpdateConfig.enabled = document.getElementById('cfgAutoEnabled').checked;
-            autoUpdateConfig.voteThreshold = Math.max(1, parseInt(document.getElementById('cfgVoteThreshold').value, 10) || 3);
-            autoUpdateConfig.allowBqtInstant = document.getElementById('cfgBqtInstant').checked;
+            const thresholdVal = parseInt(document.getElementById('cfgVoteThreshold').value, 10);
+            autoUpdateConfig.voteThreshold = (!isNaN(thresholdVal) && thresholdVal >= 1) ? thresholdVal : 3;
+            autoUpdateConfig.allowBqtInstant = document.getElementById('cfgAllowBqtInstant').checked;
             autoUpdateConfig.autoNumbering = document.getElementById('cfgAutoNumbering').checked;
 
             updateAutoUpdateStatusUI();
             updateDocBanner();
             renderClauses();
             persistAutoUpdateConfig();
-            showToast('Đã lưu cấu hình Cập nhật Quy chế Tự động!');
+            showToast('Đã lưu cấu hình Cập nhật Quy chế tự động!');
         }
 
-        async function runBatchAutoUpdateAll() {
-            const pending = getPendingProposals();
+        async function batchAutoApplyAllProposals() {
+            const pending = getPendingProposalsList();
             if (pending.length === 0) return;
 
-            const confirmed = await openConfirmModal(
+            const ok = await openConfirmModal(
                 'Tự động cập nhật hàng loạt',
-                `Hệ thống sẽ tự động hợp nhất ${pending.length} đề xuất chỉnh sửa/bổ sung vào các bộ Quy chế tương ứng và ghi lại lịch sử để có thể hoàn tác. Tiếp tục?`,
-                'Cập nhật tất cả'
+                `Hệ thống sẽ hợp nhất toàn bộ ${pending.length} đề xuất chỉnh sửa/bổ sung đang chờ vào các bộ Quy chế tương ứng. Bạn có muốn tiếp tục?`,
+                'Hợp nhất tất cả'
             );
-            if (!confirmed) return;
+            if (!ok) return;
 
-            let successCount = 0;
+            let count = 0;
             pending.forEach(item => {
-                if (executeAutoUpdateFromComment(item.docKey, item.clauseId, item.cmt.id, 'admin_batch')) {
-                    successCount++;
+                if (executeAutoUpdateFromComment(item.docKey, item.clauseId, item.comment.id, 'admin_batch')) {
+                    count++;
                 }
             });
 
             renderAdminAutoUpdateTab();
-            showToast(`Đã tự động cập nhật thành công ${successCount} đề xuất vào Quy chế!`);
+            showToast(`Đã tự động cập nhật thành công ${count} nội dung vào Quy chế!`);
+        }
+
+        async function resetDefaultRegulations() {
+            const ok = await openConfirmModal(
+                'Khôi phục Quy chế gốc',
+                'Thao tác này sẽ đưa nội dung 3 bộ Quy chế mặc định trở về nguyên bản ban đầu. Bạn có chắc chắn muốn thực hiện?',
+                'Khôi phục gốc'
+            );
+            if (!ok) return;
+
+            REGULATIONS_DATA = JSON.parse(JSON.stringify(DEFAULT_REGULATIONS_DATA));
+            currentDocId = 'hoat_dong';
+            renderDocTabs();
+            updateDocBanner();
+            renderClauses();
+            renderAdminAutoUpdateTab();
+
+            for (const key of Object.keys(REGULATIONS_DATA)) {
+                await persistRegulationDoc(key);
+            }
+            showToast('Đã khôi phục toàn bộ văn bản Quy chế về bản gốc!');
         }
 
         // --- TAB 2 ADMIN: QUẢN LÝ & XUẤT THÔNG TIN CƯ DÂN ĐÓNG GÓP ---
@@ -2909,10 +2942,10 @@
                             <p class="text-xs text-slate-500 mt-0.5">Xuất toàn bộ danh sách cư dân, trưởng tầng kèm nội dung góp ý chi tiết ra file Excel (CSV) hoặc PDF lưu trữ.</p>
                         </div>
                         <div class="flex flex-wrap gap-2 shrink-0">
-                            <button onclick="exportContributorsToCSV()" class="px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                                <i class="fa-solid fa-file-excel"></i> Xuất Excel / CSV
+                            <button onclick="exportContributorsToCSV()" class="px-3.5 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                                <i class="fa-solid fa-file-excel"></i> Xuất Excel / CSV Cư dân
                             </button>
-                            <button onclick="exportContributorsToPDF()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="exportContributorsToPDF()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
                                 <i class="fa-solid fa-file-pdf"></i> Xuất PDF Danh sách
                             </button>
                         </div>
@@ -2929,7 +2962,7 @@
                                 <thead>
                                     <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
                                         <th class="p-3 font-bold">STT</th>
-                                        <th class="p-3 font-bold">Họ Tên</th>
+                                        <th class="p-3 font-bold">Họ Tên / Định danh</th>
                                         <th class="p-3 font-bold">Vai trò & Căn hộ</th>
                                         <th class="p-3 font-bold text-center">Số điều đồng ý</th>
                                         <th class="p-3 font-bold">Chi tiết nội dung đóng góp</th>
@@ -2951,10 +2984,9 @@
                                                         <div>
                                                             <div class="font-bold text-slate-800">
                                                                 ${escapeHTML(item.clauseCode)}: ${escapeHTML(item.clauseTitle)}
-                                                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] ${item.commentObj.type === 'supplement_new' ? 'bg-blue-100 text-blue-800' : item.commentObj.type === 'revise' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">
-                                                                    ${item.commentObj.type === 'supplement_new' ? 'Bổ sung Điều mới' : item.commentObj.type === 'revise' ? 'Đề xuất sửa' : 'Ý kiến'}
+                                                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] ${item.commentObj.type === 'revise' ? 'bg-amber-100 text-amber-800' : item.commentObj.type === 'supplement_new' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">
+                                                                    ${item.commentObj.type === 'revise' ? 'Đề xuất sửa' : item.commentObj.type === 'supplement_new' ? 'Bổ sung điều mới' : 'Ý kiến'}
                                                                 </span>
-                                                                ${item.commentObj.applied ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-eco-100 text-eco-800">Đã cập nhật</span>' : ''}
                                                             </div>
                                                             <p class="text-slate-700 mt-0.5">${escapeHTML(item.commentObj.text)}</p>
                                                             ${item.commentObj.proposedText ? `<div class="text-amber-800 font-semibold mt-0.5">→ Đề xuất: "${escapeHTML(item.commentObj.proposedText)}"</div>` : ''}
@@ -2976,9 +3008,9 @@
         }
 
         async function adminDeleteComment(clauseId, commentId) {
-            if (!feedbackStore[clauseId]) return;
-            const confirmed = await openConfirmModal('Xóa ý kiến đóng góp', 'Bạn có chắc chắn muốn xóa ý kiến đóng góp này khỏi hệ thống?', 'Xóa ngay');
-            if (!confirmed) return;
+            if (!isAdminAuthenticated || !feedbackStore[clauseId]) return;
+            const ok = await openConfirmModal('Xóa ý kiến đóng góp', 'Bạn có chắc muốn xóa bình luận này khỏi hệ thống?', 'Xóa bình luận');
+            if (!ok) return;
 
             feedbackStore[clauseId].comments = feedbackStore[clauseId].comments.filter(c => c.id !== commentId);
             updateHeaderStats();
@@ -2996,25 +3028,37 @@
             }
 
             const rows = [
-                ['STT', 'Họ và Tên', 'Vai trò', 'Tòa/Tầng/Căn hộ', 'Số điều đồng ý', 'Loại ý kiến', 'Trạng thái cập nhật', 'Văn bản & Điều khoản', 'Nội dung góp ý', 'Câu chữ đề xuất sửa']
+                ['STT', 'Họ và Tên', 'Vai trò', 'Tòa/Tầng/Căn hộ', 'Số điều đồng ý', 'Loại ý kiến', 'Văn bản & Điều khoản', 'Nội dung góp ý', 'Câu chữ đề xuất sửa', 'Trạng thái cập nhật']
             ];
 
             let stt = 1;
             contributors.forEach(p => {
                 if (p.comments.length === 0) {
                     rows.push([
-                        stt++, p.name, p.role, p.unit, p.agreeClauses.length,
-                        'Biểu quyết đồng ý', '-', p.agreeClauses.join('; '), 'Đồng ý với các điều khoản đã chọn', ''
+                        stt++,
+                        p.name,
+                        p.role,
+                        p.unit,
+                        p.agreeClauses.length,
+                        'Biểu quyết đồng ý',
+                        p.agreeClauses.join('; '),
+                        'Đồng ý với các điều khoản đã chọn',
+                        '',
+                        'Đã ghi nhận'
                     ]);
                 } else {
                     p.comments.forEach(item => {
                         rows.push([
-                            stt++, p.name, p.role, p.unit, p.agreeClauses.length,
+                            stt++,
+                            p.name,
+                            p.role,
+                            p.unit,
+                            p.agreeClauses.length,
                             item.commentObj.type === 'supplement_new' ? 'Bổ sung Điều mới' : item.commentObj.type === 'revise' ? 'Đề xuất chỉnh sửa' : 'Thảo luận',
-                            item.commentObj.applied ? 'Đã tự động cập nhật' : 'Chưa áp dụng',
                             `${item.docTitle} - ${item.clauseCode}: ${item.clauseTitle}`,
                             item.commentObj.text,
-                            item.commentObj.proposedText || ''
+                            item.commentObj.proposedText || '',
+                            item.commentObj.applied ? 'Đã tự động cập nhật vào Quy chế' : 'Đang lấy ý kiến'
                         ]);
                     });
                 }
@@ -3049,8 +3093,7 @@
                         ${p.comments.length === 0 ? '<em>Chỉ biểu quyết đồng ý</em>' : p.comments.map(item => `
                             <div style="margin-bottom:6px;">
                                 <strong>[${escapeHTML(item.clauseCode)}]</strong> (${item.commentObj.type === 'supplement_new' ? 'Bổ sung Điều mới' : item.commentObj.type === 'revise' ? 'Đề xuất sửa' : 'Ý kiến'}): ${escapeHTML(item.commentObj.text)}
-                                ${item.commentObj.proposedText ? `<br/><em>→ Đề xuất: "${escapeHTML(item.commentObj.proposedText)}"</em>` : ''}
-                                ${item.commentObj.applied ? ' <strong>[Đã cập nhật]</strong>' : ''}
+                                ${item.commentObj.proposedText ? `<br/><em>→ Sửa thành: "${escapeHTML(item.commentObj.proposedText)}"</em>` : ''}
                             </div>
                         `).join('')}
                     </td>
@@ -3093,9 +3136,9 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-blue-50/70 p-4 rounded-xl border border-blue-200">
                         <div>
                             <h4 class="font-bold text-slate-900 text-sm">Quản lý Điều khoản trong từng Quy chế</h4>
-                            <p class="text-xs text-slate-600">Thêm điều khoản mới, sắp xếp thứ tự, biên tập lại câu chữ hoặc xóa điều khoản.</p>
+                            <p class="text-xs text-slate-600">Thêm điều khoản mới, biên tập lại câu chữ hoặc xóa các điều khoản không còn phù hợp.</p>
                         </div>
-                        <button onclick="openClauseEditorModal('${currentDocId}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm transition">
+                        <button onclick="openClauseEditorModal('${currentDocId}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition">
                             <i class="fa-solid fa-plus"></i> Thêm Điều khoản mới
                         </button>
                     </div>
@@ -3104,11 +3147,16 @@
                         const doc = REGULATIONS_DATA[docKey];
                         return `
                             <div class="border border-slate-200 rounded-xl overflow-hidden">
-                                <div class="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                                    <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHTML(doc.title)} (${doc.clauses.length} mục • v${doc.version || '1.0'})</span>
-                                    <button onclick="openClauseEditorModal('${docKey}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-300 text-xs font-bold shrink-0">
-                                        + Thêm điều
-                                    </button>
+                                <div class="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHTML(doc.title)} (${doc.clauses.length} mục)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button onclick="openUploadRegulationModal('append_existing', '${docKey}')" class="px-2.5 py-1 rounded-lg bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs font-bold">
+                                            <i class="fa-solid fa-file-arrow-up mr-1"></i>Up file bổ sung
+                                        </button>
+                                        <button onclick="openClauseEditorModal('${docKey}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-300 text-xs font-bold">
+                                            + Thêm điều
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
                                     ${doc.clauses.map((c, idx) => `
@@ -3142,6 +3190,7 @@
         }
 
         function moveClauseOrder(docKey, index, direction) {
+            if (!isAdminAuthenticated) return;
             const list = REGULATIONS_DATA[docKey].clauses;
             const targetIdx = index + direction;
             if (targetIdx < 0 || targetIdx >= list.length) return;
@@ -3154,6 +3203,7 @@
         }
 
         function openClauseEditorModal(docKey = currentDocId, clauseId = '') {
+            if (!isAdminAuthenticated) return;
             const selectEl = document.getElementById('editClauseDocSelect');
             selectEl.innerHTML = Object.keys(REGULATIONS_DATA).map(k =>
                 `<option value="${k}" ${k === docKey ? 'selected' : ''}>${escapeHTML(REGULATIONS_DATA[k].title)}</option>`
@@ -3173,11 +3223,10 @@
                 selectEl.disabled = true;
             } else {
                 const doc = REGULATIONS_DATA[docKey];
-                const stats = computeDocStats(doc);
                 const lastChapter = doc.clauses.length > 0 ? doc.clauses[doc.clauses.length - 1].chapter : 'CHƯƠNG I: QUY ĐỊNH CHUNG';
                 document.getElementById('clauseEditorTitle').textContent = 'Thêm Điều Khoản Mới';
                 document.getElementById('editClauseChapter').value = lastChapter;
-                document.getElementById('editClauseCode').value = `Điều ${stats.articles + 1}`;
+                document.getElementById('editClauseCode').value = `Điều ${doc.clauses.length + 1}`;
                 document.getElementById('editClauseTitleInput').value = '';
                 document.getElementById('editClauseContentInput').value = '';
                 selectEl.disabled = false;
@@ -3192,6 +3241,7 @@
 
         function saveClauseFromEditor(event) {
             event.preventDefault();
+            if (!isAdminAuthenticated) return;
             const targetDocKey = document.getElementById('editClauseDocSelect').value;
             const originalId = document.getElementById('editClauseOriginalId').value;
             const chapter = document.getElementById('editClauseChapter').value.trim();
@@ -3208,46 +3258,52 @@
                 if (idx !== -1) {
                     REGULATIONS_DATA[targetDocKey].clauses[idx] = {
                         ...REGULATIONS_DATA[targetDocKey].clauses[idx],
-                        chapter, code, title, content
+                        chapter,
+                        code,
+                        title,
+                        content
                     };
                 }
                 showToast(`Đã cập nhật ${code}!`);
             } else {
                 const newId = `${targetDocKey}_custom_${Date.now()}`;
                 REGULATIONS_DATA[targetDocKey].clauses.push({
-                    id: newId, chapter, code, title, content
+                    id: newId,
+                    chapter,
+                    code,
+                    title,
+                    content
                 });
                 showToast(`Đã thêm mới ${code} vào danh mục!`);
             }
 
-            bumpDocumentVersion(REGULATIONS_DATA[targetDocKey]);
             closeClauseEditorModal();
+            updateDocBanner();
             persistRegulationDoc(targetDocKey);
             if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
                 renderAdminClausesTab();
             }
             if (targetDocKey === currentDocId) {
-                updateDocBanner();
                 renderClauses();
             }
         }
 
         async function deleteClause(docKey, clauseId) {
+            if (!isAdminAuthenticated) return;
             const list = REGULATIONS_DATA[docKey].clauses;
             const idx = list.findIndex(c => c.id === clauseId);
             if (idx === -1) return;
-            const deletedTitle = `${list[idx].code}: ${list[idx].title}`;
 
-            const confirmed = await openConfirmModal(
-                'Xác nhận xóa Điều khoản',
-                `Bạn có chắc chắn muốn xóa "${deletedTitle}" cùng toàn bộ góp ý của điều này không?`,
+            const deletedTitle = `${list[idx].code}: ${list[idx].title}`;
+            const ok = await openConfirmModal(
+                'Xóa Điều khoản',
+                `Bạn có chắc chắn muốn xóa "${deletedTitle}" và toàn bộ ý kiến liên quan không?`,
                 'Xóa điều khoản'
             );
-            if (!confirmed) return;
+            if (!ok) return;
 
             list.splice(idx, 1);
             delete feedbackStore[clauseId];
-            bumpDocumentVersion(REGULATIONS_DATA[docKey]);
 
             updateHeaderStats();
             updateDocBanner();
@@ -3259,64 +3315,66 @@
             if (currentAuthUser) {
                 try {
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ecohome_feedback', clauseId));
-                } catch (e) { console.error(e); }
+                } catch (e) {
+                    console.error(e);
+                }
             }
             showToast(`Đã xóa "${deletedTitle}"`);
         }
 
         function applyProposedTextToClause(docKey, clauseId, commentId) {
+            if (!isAdminAuthenticated) return;
             const ok = executeAutoUpdateFromComment(docKey, clauseId, commentId, 'admin_manual');
             if (ok) {
                 if (!document.getElementById('adminDashboardModal').classList.contains('hidden') && currentAdminSubTab === 'autoupdate') {
                     renderAdminAutoUpdateTab();
                 }
-                showToast('Đã áp dụng đề xuất vào Quy chế và ghi nhận lịch sử!');
+                showToast('Đã áp dụng nội dung đề xuất và lưu vào Quy chế!');
             } else {
-                showToast('Đề xuất này đã được áp dụng trước đó hoặc thiếu nội dung.');
+                showToast('Nội dung này đã được áp dụng trước đó hoặc không hợp lệ.');
             }
         }
 
-        // --- TAB 4 ADMIN: QUẢN LÝ DANH MỤC (THÊM / BỚT BỘ QUY CHẾ & UP FILE) ---
+        // --- TAB 4 ADMIN: QUẢN LÝ DANH MỤC & TẢI FILE QUY CHẾ BỔ SUNG ---
         function renderAdminCategoriesTab() {
             const body = document.getElementById('adminTabBody');
-            if (!body) return;
             const docKeys = Object.keys(REGULATIONS_DATA);
 
             body.innerHTML = `
                 <div class="space-y-5">
-                    <!-- Banner tải file Quy chế bổ sung nhanh -->
-                    <div class="bg-eco-50/80 p-4 rounded-xl border border-eco-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <!-- Banner Nút Upload File Quy chế bổ sung -->
+                    <div class="bg-eco-50 p-4 rounded-xl border border-eco-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <h4 class="font-bold text-eco-900 text-sm flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-arrow-up text-eco-600"></i>
-                                Nhập Danh mục Quy chế bổ sung từ File (Word / PDF / TXT)
+                                Tải lên Danh mục Quy chế bổ sung từ File (Word .docx / PDF / TXT)
                             </h4>
-                            <p class="text-xs text-slate-600 mt-0.5">Tự động bóc tách Chương và Điều khoản từ file dự thảo để cư dân biểu quyết và góp ý ngay.</p>
+                            <p class="text-xs text-eco-800/80 mt-0.5">Tự động nhận diện Chương, Điều khoản từ file có sẵn để tạo danh mục mới hoặc bổ sung vào quy chế hiện tại.</p>
                         </div>
-                        <button type="button" onclick="openUploadRegulationModal('new_category')" class="px-4 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Tải lên File Quy chế
+                        <button type="button" onclick="openUploadRegulationModal('new_category')" class="px-4 py-2.5 rounded-xl bg-eco-600 hover:bg-eco-700 text-white font-bold text-xs flex items-center gap-2 shrink-0 shadow-sm transition">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Tải File Quy Chế Lên
                         </button>
                     </div>
 
-                    <!-- Form tạo danh mục quy chế thủ công -->
+                    <!-- Form thêm danh mục quy chế mới thủ công -->
                     <form onsubmit="addNewRegulationCategory(event)" class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-3">
-                        <h4 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-folder-plus text-amber-600 mr-1.5"></i>Hoặc tạo Danh mục Quy chế trống thủ công</h4>
+                        <h4 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-folder-plus text-amber-600 mr-1.5"></i>Hoặc tạo Danh mục / Dự thảo Quy chế mới thủ công</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên ngắn hiển thị trên Tab <span class="text-red-500">*</span></label>
-                                <input type="text" id="newCatShortTitle" required placeholder="VD: Nội quy Nhà chung cư" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
+                                <input type="text" id="newCatShortTitle" required placeholder="VD: Nội quy Nhà chung cư" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nhãn phụ (Tag)</label>
-                                <input type="text" id="newCatTag" placeholder="VD: NỘI QUY VẬN HÀNH • AN NINH • PCCC" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
+                                <input type="text" id="newCatTag" placeholder="VD: NỘI QUY VẬN HÀNH • AN NINH • PCCC" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề đầy đủ của Văn bản <span class="text-red-500">*</span></label>
-                            <input type="text" id="newCatFullTitle" required placeholder="VD: NỘI QUY QUẢN LÝ, SỬ DỤNG NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
+                            <input type="text" id="newCatFullTitle" required placeholder="VD: NỘI QUY QUẢN LÝ, SỬ DỤNG NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
                         </div>
                         <div class="flex justify-end">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition">
                                 + Tạo Danh Mục Mới
                             </button>
                         </div>
@@ -3329,23 +3387,23 @@
                             const doc = REGULATIONS_DATA[key];
                             return `
                                 <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div class="min-w-0">
+                                    <div>
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="text-[11px] font-bold text-eco-700">${escapeHTML(doc.tag)}</span>
-                                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">v${escapeHTML(doc.version || '1.0')}</span>
+                                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">v${doc.version || '1.0'}</span>
                                         </div>
                                         <div class="font-bold text-sm text-slate-900 mt-0.5">${idx + 1}. ${escapeHTML(doc.title)}</div>
                                         <div class="text-xs text-slate-500 mt-0.5">Số lượng điều khoản: <strong>${doc.clauses.length}</strong></div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                                        <button type="button" onclick="openUploadRegulationModal('append_existing', '${key}')" class="px-3 py-1.5 rounded-lg bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs font-bold">
-                                            <i class="fa-solid fa-file-import mr-1"></i>Up file bổ sung
+                                        <button onclick="openUploadRegulationModal('append_existing', '${key}')" class="px-3 py-1.5 rounded-lg bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs font-bold">
+                                            <i class="fa-solid fa-file-arrow-up mr-1"></i>Up file bổ sung
                                         </button>
-                                        <button type="button" onclick="switchDoc('${key}'); closeAdminDashboard();" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                                        <button onclick="switchDoc('${key}'); closeAdminDashboard();" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
                                             Mở xem
                                         </button>
                                         ${docKeys.length > 1 ? `
-                                            <button type="button" onclick="deleteRegulationCategory('${key}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
+                                            <button onclick="deleteRegulationCategory('${key}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
                                                 Xóa danh mục
                                             </button>
                                         ` : ''}
@@ -3360,6 +3418,7 @@
 
         function addNewRegulationCategory(event) {
             event.preventDefault();
+            if (!isAdminAuthenticated) return;
             const shortTitle = document.getElementById('newCatShortTitle').value.trim();
             const tag = document.getElementById('newCatTag').value.trim() || 'DỰ THẢO LẤY Ý KIẾN CƯ DÂN';
             const fullTitle = document.getElementById('newCatFullTitle').value.trim();
@@ -3393,18 +3452,19 @@
         }
 
         async function deleteRegulationCategory(docKey) {
+            if (!isAdminAuthenticated) return;
             const keys = Object.keys(REGULATIONS_DATA);
             if (keys.length <= 1) {
                 showToast('Phải giữ lại ít nhất 01 danh mục quy chế!');
                 return;
             }
             const title = REGULATIONS_DATA[docKey].title;
-            const confirmed = await openConfirmModal(
-                'Xác nhận xóa Danh mục Quy chế',
-                `Bạn có chắc chắn muốn xóa toàn bộ danh mục "${title}" không? Thao tác này không thể hoàn tác.`,
+            const ok = await openConfirmModal(
+                'Xóa Danh mục Quy chế',
+                `Bạn có chắc muốn xóa toàn bộ danh mục "${title}" không?`,
                 'Xóa danh mục'
             );
-            if (!confirmed) return;
+            if (!ok) return;
 
             delete REGULATIONS_DATA[docKey];
 
@@ -3426,35 +3486,31 @@
         }
 
         // ============================================================================
-        // 12. DANH MỤC QUY CHẾ BỔ SUNG & TẢI FILE (.DOCX, .PDF, .TXT, .HTML)
+        // 12. UPLOAD FILE QUY CHẾ BỔ SUNG (.DOCX, .PDF, .TXT, .HTML) - CHỈ ADMIN
         // ============================================================================
-        let parsedUploadState = {
-            fileName: '',
-            fileExt: '',
-            clauses: []
-        };
-
         function openUploadRegulationModal(defaultMode = 'new_category', preselectDocKey = '') {
+            if (!isAdminAuthenticated) {
+                showToast('Chỉ Quản trị viên (Admin) mới có quyền tải lên file Quy chế!');
+                handleAdminButtonClick();
+                return;
+            }
             parsedUploadState = { fileName: '', fileExt: '', clauses: [] };
-
             const fileInput = document.getElementById('regulationFileInput');
             if (fileInput) fileInput.value = '';
             document.getElementById('selectedFileLabel').textContent = 'Bấm để chọn file hoặc kéo thả file vào đây';
             document.getElementById('uploadCatShortTitle').value = '';
-            document.getElementById('uploadCatTag').value = 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
             document.getElementById('uploadCatFullTitle').value = '';
+            document.getElementById('uploadCatTag').value = 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
             document.getElementById('uploadParsePreviewBox').classList.add('hidden');
-            document.getElementById('parsedClausesPreviewList').innerHTML = '';
             document.getElementById('confirmUploadSubmitBtn').disabled = true;
 
-            const selectEl = document.getElementById('uploadTargetDocSelect');
-            const targetKey = preselectDocKey || currentDocId;
-            selectEl.innerHTML = Object.keys(REGULATIONS_DATA).map(k =>
-                `<option value="${k}" ${k === targetKey ? 'selected' : ''}>${escapeHTML(REGULATIONS_DATA[k].title)}</option>`
+            const targetSelect = document.getElementById('uploadTargetDocSelect');
+            targetSelect.innerHTML = Object.keys(REGULATIONS_DATA).map(k =>
+                `<option value="${k}" ${k === (preselectDocKey || currentDocId) ? 'selected' : ''}>${escapeHTML(REGULATIONS_DATA[k].title)}</option>`
             ).join('');
 
-            const radio = document.querySelector(`input[name="uploadTargetMode"][value="${defaultMode}"]`);
-            if (radio) radio.checked = true;
+            const modeRadio = document.querySelector(`input[name="uploadTargetMode"][value="${defaultMode}"]`);
+            if (modeRadio) modeRadio.checked = true;
             toggleUploadTargetMode(defaultMode);
 
             document.getElementById('uploadRegulationModal').classList.remove('hidden');
@@ -3491,6 +3547,10 @@
         function handleFileDrop(event) {
             event.preventDefault();
             handleFileDragLeave(event);
+            if (!isAdminAuthenticated) {
+                showToast('Chỉ Quản trị viên (Admin) mới có quyền tải lên file Quy chế!');
+                return;
+            }
             const files = event.dataTransfer?.files;
             if (files && files.length > 0) {
                 processUploadedRegulationFile(files[0]);
@@ -3498,238 +3558,195 @@
         }
 
         function handleRegulationFileSelect(event) {
+            if (!isAdminAuthenticated) {
+                showToast('Chỉ Quản trị viên (Admin) mới có quyền tải lên file Quy chế!');
+                return;
+            }
             const files = event.target?.files;
             if (files && files.length > 0) {
                 processUploadedRegulationFile(files[0]);
             }
         }
 
-        async function processUploadedRegulationFile(file) {
-            const fileName = file.name || 'Tai_lieu_quy_che.txt';
-            const ext = fileName.split('.').pop().toLowerCase();
-            const labelEl = document.getElementById('selectedFileLabel');
-            labelEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-eco-600 mr-1.5"></i>Đang đọc và phân tích file "${escapeHTML(fileName)}"...`;
-
-            try {
-                let rawText = '';
-
-                if (ext === 'docx') {
-                    if (typeof window.mammoth === 'undefined') {
-                        throw new Error('Thư viện đọc file Word (.docx) chưa sẵn sàng. Vui lòng thử lại sau giây lát.');
-                    }
-                    const arrayBuffer = await file.arrayBuffer();
-                    const result = await window.mammoth.extractRawText({ arrayBuffer });
-                    rawText = result.value || '';
-                } else if (ext === 'pdf') {
-                    if (typeof window.pdfjsLib === 'undefined') {
-                        throw new Error('Thư viện đọc file PDF chưa sẵn sàng. Vui lòng thử lại sau giây lát.');
-                    }
-                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    const pageTexts = [];
-                    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-                        const page = await pdfDoc.getPage(pageNum);
-                        const content = await page.getTextContent();
-                        const lines = [];
-                        let lastY = null;
-                        let currentLine = '';
-                        content.items.forEach(item => {
-                            const y = item.transform ? item.transform[5] : null;
-                            if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-                                if (currentLine.trim()) lines.push(currentLine.trim());
-                                currentLine = item.str;
-                            } else {
-                                currentLine += (currentLine && !currentLine.endsWith(' ') ? ' ' : '') + item.str;
-                            }
-                            lastY = y;
-                        });
-                        if (currentLine.trim()) lines.push(currentLine.trim());
-                        pageTexts.push(lines.join('\n'));
-                    }
-                    rawText = pageTexts.join('\n\n');
-                } else if (ext === 'html' || ext === 'htm') {
-                    const htmlText = await file.text();
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(htmlText, 'text/html');
-                    rawText = doc.body ? (doc.body.innerText || doc.body.textContent || '') : htmlText;
-                } else {
-                    rawText = await file.text();
-                }
-
-                if (!rawText || !rawText.trim()) {
-                    throw new Error('File không có nội dung văn bản hoặc là file ảnh scan chưa nhận diện chữ.');
-                }
-
-                const extractedClauses = parseDocumentTextToClauses(rawText, fileName);
-                parsedUploadState = {
-                    fileName,
-                    fileExt: ext.toUpperCase(),
-                    clauses: extractedClauses
-                };
-
-                // Tự động điền tên danh mục từ tên file nếu người dùng chưa nhập
-                const cleanBaseName = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-                const shortInput = document.getElementById('uploadCatShortTitle');
-                const fullInput = document.getElementById('uploadCatFullTitle');
-                if (!shortInput.value.trim()) {
-                    shortInput.value = cleanBaseName.length > 32 ? cleanBaseName.substring(0, 32) : cleanBaseName;
-                }
-                if (!fullInput.value.trim()) {
-                    fullInput.value = cleanBaseName.toUpperCase();
-                }
-
-                labelEl.innerHTML = `<i class="fa-solid fa-file-circle-check text-eco-600 mr-1.5"></i>Đã chọn: <strong>${escapeHTML(fileName)}</strong> (${extractedClauses.length} điều khoản)`;
-                document.getElementById('parsedClausesCount').textContent = extractedClauses.length;
-                document.getElementById('parsedFileBadge').textContent = `Định dạng .${ext.toUpperCase()}`;
-
-                const previewList = document.getElementById('parsedClausesPreviewList');
-                previewList.innerHTML = extractedClauses.map(c => `
-                    <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHTML(c.chapter)}</div>
-                        <div class="font-bold text-slate-900">${escapeHTML(c.code)}: ${escapeHTML(c.title)}</div>
-                        <div class="text-slate-600 line-clamp-2">${c.content.replace(/<[^>]+>/g, ' ').trim()}</div>
-                    </div>
-                `).join('');
-
-                document.getElementById('uploadParsePreviewBox').classList.remove('hidden');
-                document.getElementById('confirmUploadSubmitBtn').disabled = false;
-                showToast(`Đã bóc tách thành công ${extractedClauses.length} điều khoản từ file!`);
-            } catch (err) {
-                console.error('Lỗi đọc file quy chế:', err);
-                labelEl.innerHTML = `<span class="text-red-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${escapeHTML(err.message || 'Không thể đọc file này')}</span>`;
-                document.getElementById('confirmUploadSubmitBtn').disabled = true;
-                showToast(err.message || 'Lỗi khi đọc file tải lên!');
+        async function extractTextFromPdfFile(arrayBuffer) {
+            if (!window.pdfjsLib) {
+                throw new Error('Thư viện đọc PDF chưa sẵn sàng.');
             }
+            const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullText = '';
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                let lastY = null;
+                let pageLines = [];
+                let currentLine = '';
+
+                textContent.items.forEach(item => {
+                    const y = item.transform ? item.transform[5] : null;
+                    if (lastY !== null && y !== null && Math.abs(y - lastY) > 5) {
+                        pageLines.push(currentLine.trim());
+                        currentLine = item.str;
+                    } else {
+                        currentLine += (currentLine ? ' ' : '') + item.str;
+                    }
+                    lastY = y;
+                });
+                if (currentLine.trim()) pageLines.push(currentLine.trim());
+                fullText += pageLines.join('\n') + '\n\n';
+            }
+            return fullText;
         }
 
-        function parseDocumentTextToClauses(rawText, fileName) {
+        function parseRawTextIntoClauses(rawText, baseFileName) {
             const lines = rawText
-                .split(/\r?\n/)
+                .replace(/\r\n/g, '\n')
+                .split('\n')
                 .map(l => l.trim())
                 .filter(l => l.length > 0);
 
-            const chapterRegex = /^(CHƯƠNG\s+[IVXLCDM0-9]+|PHẦN\s+[IVXLCDM0-9]+)\s*[:.\-–]?\s*(.*)$/i;
-            const articleRegex = /^(Điều\s+\d+[a-zA-Z]?|Mục\s+\d+|Căn\s+cứ)\s*[:.\-–]?\s*(.*)$/i;
+            const clauses = [];
+            let currentChapter = 'CHƯƠNG I: QUY ĐỊNH CHUNG';
+            let currentClause = null;
 
-            let currentChapter = 'CHƯƠNG I: QUY ĐỊNH BỔ SUNG';
-            const parsed = [];
-            let currentArticle = null;
+            const chapterRegex = /^(CHƯƠNG\s+[IVXLCDM0-9]+)\s*[:.\-–]?\s*(.*)$/i;
+            const articleRegex = /^(Điều\s+\d+[a-zA-Z]?)\s*[:.\-–]\s*(.*)$/i;
 
-            const flushArticle = () => {
-                if (!currentArticle) return;
-                const bodyHtml = formatLinesToClauseHTML(currentArticle.bodyLines);
-                parsed.push({
-                    id: `up_${Date.now()}_${parsed.length + 1}_${Math.floor(Math.random() * 1000)}`,
-                    chapter: currentArticle.chapter,
-                    code: currentArticle.code,
-                    title: currentArticle.title || 'Nội dung quy định',
-                    content: bodyHtml || '<p>(Nội dung đang cập nhật)</p>'
-                });
-                currentArticle = null;
-            };
-
-            lines.forEach((line, index) => {
-                // Bỏ qua tiêu ngữ quốc hiệu ở đầu văn bản nếu chưa vào Chương/Điều
-                if (!currentArticle && parsed.length === 0 && index < 6) {
-                    if (/^(CỘNG HÒA XÃ HỘI|Độc lập\s*[–-]\s*Tự do|BAN QUẢN TRỊ|CHUNG CƯ ECOHOME)/i.test(line)) {
-                        return;
-                    }
-                }
-
+            lines.forEach(line => {
                 const chapMatch = line.match(chapterRegex);
-                if (chapMatch && line.length < 160) {
-                    flushArticle();
+                if (chapMatch && line.length < 140) {
                     const chapPrefix = chapMatch[1].toUpperCase();
-                    const chapRest = (chapMatch[2] || '').trim().toUpperCase();
-                    currentChapter = chapRest ? `${chapPrefix}: ${chapRest}` : chapPrefix;
+                    const chapTitle = chapMatch[2] ? chapMatch[2].trim().toUpperCase() : '';
+                    currentChapter = chapTitle ? `${chapPrefix}: ${chapTitle}` : chapPrefix;
                     return;
                 }
 
                 const artMatch = line.match(articleRegex);
-                if (artMatch && line.length < 220) {
-                    flushArticle();
-                    const rawCode = artMatch[1].trim();
-                    const formattedCode = rawCode.charAt(0).toUpperCase() + rawCode.slice(1);
-                    const restTitle = (artMatch[2] || '').trim();
-                    currentArticle = {
+                if (artMatch && line.length < 180) {
+                    if (currentClause) {
+                        clauses.push(currentClause);
+                    }
+                    currentClause = {
                         chapter: currentChapter,
-                        code: formattedCode,
-                        title: restTitle || `Nội dung ${formattedCode}`,
-                        bodyLines: []
+                        code: artMatch[1].trim(),
+                        title: artMatch[2].trim() || 'Nội dung quy định',
+                        lines: []
                     };
                     return;
                 }
 
-                if (currentArticle) {
-                    currentArticle.bodyLines.push(line);
-                } else {
-                    // Nếu văn bản không có từ khóa "Điều X", gom các đoạn văn thành từng Điều tự động
-                    if (parsed.length === 0) {
-                        currentArticle = {
-                            chapter: currentChapter,
-                            code: 'Điều 1',
-                            title: fileName.replace(/\.[^/.]+$/, ''),
-                            bodyLines: [line]
-                        };
-                    }
+                if (!currentClause) {
+                    currentClause = {
+                        chapter: currentChapter,
+                        code: 'Điều 1',
+                        title: baseFileName || 'Nội dung quy chế bổ sung',
+                        lines: []
+                    };
                 }
+                currentClause.lines.push(line);
             });
 
-            flushArticle();
-
-            // Nếu toàn bộ file chỉ gom thành 1 điều rất dài (> 8 dòng), tự động chia nhỏ thành các Điều để dễ góp ý
-            if (parsed.length === 1 && lines.length > 8) {
-                const chunks = [];
-                const chunkSize = 5;
-                for (let i = 0; i < lines.length; i += chunkSize) {
-                    const slice = lines.slice(i, i + chunkSize);
-                    const artNum = chunks.length + 1;
-                    chunks.push({
-                        id: `up_${Date.now()}_${artNum}_${Math.floor(Math.random() * 1000)}`,
-                        chapter: 'CHƯƠNG I: NỘI DUNG QUY CHẾ BỔ SUNG',
-                        code: `Điều ${artNum}`,
-                        title: slice[0].length <= 90 ? slice[0] : `Nội dung mục ${artNum}`,
-                        content: formatLinesToClauseHTML(slice)
-                    });
-                }
-                return chunks;
+            if (currentClause) {
+                clauses.push(currentClause);
             }
 
-            return parsed;
+            return clauses.map((c, idx) => {
+                const contentHtml = c.lines.length > 0
+                    ? c.lines.map(l => `<p>${escapeHTML(l)}</p>`).join('\n')
+                    : `<p>${escapeHTML(c.title)}</p>`;
+                return {
+                    id: `up_${Date.now()}_${idx}`,
+                    chapter: c.chapter,
+                    code: c.code,
+                    title: c.title,
+                    content: contentHtml
+                };
+            });
         }
 
-        function formatLinesToClauseHTML(lines) {
-            if (!Array.isArray(lines) || lines.length === 0) return '';
-            let html = '';
-            let inList = false;
+        async function processUploadedRegulationFile(file) {
+            if (!isAdminAuthenticated) {
+                showToast('Chỉ Quản trị viên (Admin) mới có quyền tải lên file Quy chế!');
+                closeUploadRegulationModal();
+                return;
+            }
+            const fileName = file.name || 'Tai_lieu_quy_che.txt';
+            const ext = fileName.split('.').pop().toLowerCase();
+            const cleanBaseName = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
 
-            lines.forEach(line => {
-                const isBullet = /^([-•+*]|\d+\.\d+\.?|[a-zđ]\)|[a-zđ]\.)\s+/i.test(line);
-                if (isBullet) {
-                    if (!inList) {
-                        html += '<ul>';
-                        inList = true;
-                    }
-                    const cleaned = line.replace(/^([-•+*])\s+/, '');
-                    html += `<li>${escapeHTML(cleaned)}</li>`;
+            document.getElementById('selectedFileLabel').innerHTML = `<i class="fa-solid fa-spinner fa-spin text-eco-600 mr-1.5"></i>Đang đọc và bóc tách file: <strong>${escapeHTML(fileName)}</strong>...`;
+
+            try {
+                let extractedText = '';
+                if (ext === 'docx') {
+                    if (!window.mammoth) throw new Error('Thư viện đọc Word (.docx) chưa sẵn sàng.');
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await window.mammoth.extractRawText({ arrayBuffer });
+                    extractedText = result.value || '';
+                } else if (ext === 'pdf') {
+                    const arrayBuffer = await file.arrayBuffer();
+                    extractedText = await extractTextFromPdfFile(arrayBuffer);
+                } else if (ext === 'html' || ext === 'htm') {
+                    const htmlStr = await file.text();
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = htmlStr;
+                    extractedText = tempDiv.innerText || tempDiv.textContent || '';
                 } else {
-                    if (inList) {
-                        html += '</ul>';
-                        inList = false;
-                    }
-                    html += `<p>${escapeHTML(line)}</p>`;
+                    extractedText = await file.text();
                 }
-            });
 
-            if (inList) html += '</ul>';
-            return html;
+                if (!extractedText || !extractedText.trim()) {
+                    throw new Error('File không có nội dung văn bản hoặc là file ảnh scan.');
+                }
+
+                const parsedClauses = parseRawTextIntoClauses(extractedText, cleanBaseName);
+                parsedUploadState = {
+                    fileName: fileName,
+                    fileExt: ext.toUpperCase(),
+                    clauses: parsedClauses
+                };
+
+                // Tự động điền gợi ý tên danh mục nếu đang trống
+                const shortInput = document.getElementById('uploadCatShortTitle');
+                const fullInput = document.getElementById('uploadCatFullTitle');
+                if (shortInput && !shortInput.value.trim()) {
+                    shortInput.value = cleanBaseName.slice(0, 36);
+                }
+                if (fullInput && !fullInput.value.trim()) {
+                    fullInput.value = cleanBaseName.toUpperCase();
+                }
+
+                document.getElementById('selectedFileLabel').innerHTML = `<i class="fa-solid fa-circle-check text-eco-600 mr-1.5"></i>Đã chọn: <strong>${escapeHTML(fileName)}</strong>`;
+                document.getElementById('parsedClausesCount').textContent = parsedClauses.length;
+                document.getElementById('parsedFileBadge').textContent = `Định dạng ${ext.toUpperCase()}`;
+
+                const previewList = document.getElementById('parsedClausesPreviewList');
+                previewList.innerHTML = parsedClauses.map(c => `
+                    <div class="p-2.5 rounded-lg bg-white border border-slate-200">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHTML(c.chapter)}</div>
+                        <div class="font-bold text-slate-900">${escapeHTML(c.code)}: ${escapeHTML(c.title)}</div>
+                        <div class="text-slate-600 line-clamp-2 mt-0.5">${c.content.replace(/<[^>]+>/g, ' ')}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('uploadParsePreviewBox').classList.remove('hidden');
+                document.getElementById('confirmUploadSubmitBtn').disabled = parsedClauses.length === 0;
+                showToast(`Đã bóc tách thành công ${parsedClauses.length} điều khoản từ file!`);
+            } catch (err) {
+                console.error('Lỗi đọc file quy chế:', err);
+                document.getElementById('selectedFileLabel').innerHTML = `<span class="text-red-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Không thể đọc file: ${escapeHTML(err.message || 'Định dạng không hỗ trợ')}</span>`;
+                document.getElementById('confirmUploadSubmitBtn').disabled = true;
+            }
         }
 
         function confirmSaveUploadedRegulation(event) {
             event.preventDefault();
+            if (!isAdminAuthenticated) {
+                showToast('Chỉ Quản trị viên (Admin) mới có quyền lưu Quy chế từ file!');
+                closeUploadRegulationModal();
+                return;
+            }
             if (!parsedUploadState.clauses || parsedUploadState.clauses.length === 0) {
-                showToast('Vui lòng chọn file hợp lệ trước khi lưu!');
+                showToast('Vui lòng chọn file có nội dung hợp lệ trước khi lưu!');
                 return;
             }
 
@@ -3742,65 +3759,62 @@
                 const targetDoc = REGULATIONS_DATA[targetDocKey];
                 if (!targetDoc) return;
 
-                const existingStats = computeDocStats(targetDoc);
-                let nextArticleIndex = existingStats.articles + 1;
+                const startArticleNum = computeDocStats(targetDoc).articles;
+                const appendedClauses = parsedUploadState.clauses.map((c, idx) => ({
+                    ...c,
+                    id: `${targetDocKey}_file_${Date.now()}_${idx}`,
+                    code: c.code.toLowerCase().startsWith('điều') ? `Điều ${startArticleNum + idx + 1}` : c.code,
+                    autoUpdated: true
+                }));
 
-                const appendedClauses = parsedUploadState.clauses.map(c => {
-                    const updatedCode = c.code.toLowerCase().startsWith('điều')
-                        ? `Điều ${nextArticleIndex++}`
-                        : c.code;
-                    return {
-                        ...c,
-                        code: updatedCode,
-                        autoUpdated: true,
-                        content: `${c.content}<div class="auto-updated-highlight"><p><strong>[Bổ sung từ file "${escapeHTML(parsedUploadState.fileName)}" – ${nowStr}]</strong></p></div>`
-                    };
-                });
-
-                targetDoc.clauses = targetDoc.clauses.concat(appendedClauses);
+                targetDoc.clauses.push(...appendedClauses);
                 bumpDocumentVersion(targetDoc);
 
                 const logEntry = {
-                    id: 'log_file_' + Date.now(),
+                    id: 'log_' + Date.now(),
                     createdAtMs: Date.now(),
                     timestamp: nowStr,
                     docId: targetDocKey,
                     docTitle: targetDoc.shortTabTitle || targetDoc.title,
                     actionType: 'add_clause',
                     targetClauseId: appendedClauses[0].id,
-                    sourceClauseId: null,
-                    commentId: null,
-                    clauseCode: `${appendedClauses.length} điều khoản mới`,
-                    clauseTitle: `Tải bổ sung từ file ${parsedUploadState.fileName}`,
-                    author: currentUser.name ? `${currentUser.name} (${currentUser.role})` : 'Quản trị viên BQT',
-                    triggerSource: 'admin_manual',
-                    addedText: `Bổ sung ${appendedClauses.length} điều khoản từ tệp ${parsedUploadState.fileName}`,
-                    previousContent: null,
+                    sourceClauseId: '',
+                    commentId: '',
+                    clauseCode: `+${appendedClauses.length} Điều`,
+                    clauseTitle: `Bổ sung từ file "${parsedUploadState.fileName}"`,
+                    author: 'Quản trị viên (Admin)',
+                    triggerSource: 'admin_file_upload',
+                    addedText: `Đã tải lên và bổ sung ${appendedClauses.length} điều khoản từ tệp ${parsedUploadState.fileName}`,
                     reverted: false
                 };
-                autoUpdateChangelog.unshift(logEntry);
 
-                closeUploadRegulationModal();
+                autoUpdateChangelog.unshift(logEntry);
                 updateChangelogBadge();
                 persistRegulationDoc(targetDocKey);
                 persistChangelogEntry(logEntry);
-                switchDoc(targetDocKey);
 
+                closeUploadRegulationModal();
+                switchDoc(targetDocKey);
                 if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
                     switchAdminTab(currentAdminSubTab);
                 }
                 showToast(`Đã bổ sung ${appendedClauses.length} điều khoản từ file vào "${targetDoc.shortTabTitle || targetDoc.title}"!`);
             } else {
                 const shortTitle = document.getElementById('uploadCatShortTitle').value.trim();
-                const tag = document.getElementById('uploadCatTag').value.trim() || 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
                 const fullTitle = document.getElementById('uploadCatFullTitle').value.trim();
+                const tag = document.getElementById('uploadCatTag').value.trim() || 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
 
                 if (!shortTitle || !fullTitle) {
-                    showToast('Vui lòng nhập Tên ngắn hiển thị trên Tab và Tiêu đề đầy đủ của văn bản!');
+                    showToast('Vui lòng nhập Tên ngắn trên Tab và Tiêu đề đầy đủ của văn bản!');
                     return;
                 }
 
                 const newKey = 'cat_file_' + Date.now();
+                const formattedClauses = parsedUploadState.clauses.map((c, idx) => ({
+                    ...c,
+                    id: `${newKey}_dieu_${idx + 1}`
+                }));
+
                 REGULATIONS_DATA[newKey] = {
                     id: newKey,
                     order: Object.keys(REGULATIONS_DATA).length + 1,
@@ -3808,24 +3822,23 @@
                     shortTabTitle: shortTitle,
                     tag: tag,
                     title: fullTitle,
-                    subtitle: `Quy chế bổ sung tải lên từ tệp "${parsedUploadState.fileName}" ngày ${nowStr}.`,
-                    clauses: parsedUploadState.clauses
+                    subtitle: `Tải lên từ file "${parsedUploadState.fileName}" ngày ${nowStr}.`,
+                    clauses: formattedClauses
                 };
 
+                persistRegulationDoc(newKey);
                 closeUploadRegulationModal();
                 renderDocTabs();
-                persistRegulationDoc(newKey);
                 switchDoc(newKey);
-
                 if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
                     switchAdminTab(currentAdminSubTab);
                 }
-                showToast(`Đã công bố Danh mục Quy chế bổ sung "${shortTitle}" (${parsedUploadState.clauses.length} điều)!`);
+                showToast(`Đã tạo Danh mục Quy chế bổ sung "${shortTitle}" (${formattedClauses.length} điều)!`);
             }
         }
 
         // ============================================================================
-        // 13. HỘP THOẠI XÁC NHẬN (THAY THẾ CONFIRM()) & TIỆN ÍCH CHUNG
+        // 13. TIỆN ÍCH HỖ TRỢ, CONFIRM MODAL & GẮN HÀM VÀO WINDOW
         // ============================================================================
         function openConfirmModal(title, message, confirmBtnText = 'Xác nhận') {
             return new Promise((resolve) => {
@@ -3840,10 +3853,15 @@
         function closeConfirmModal(result) {
             document.getElementById('confirmModal').classList.add('hidden');
             if (typeof confirmResolveCallback === 'function') {
-                const cb = confirmResolveCallback;
+                const fn = confirmResolveCallback;
                 confirmResolveCallback = null;
-                cb(Boolean(result));
+                fn(Boolean(result));
             }
+        }
+
+        function formatNowVietnam() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} - ${now.toLocaleDateString('vi-VN')}`;
         }
 
         function getRoleBadgeColor(role) {
@@ -3863,13 +3881,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        function formatNowVietnam() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            return `${hh}:${mm} - ${now.toLocaleDateString('vi-VN')}`;
-        }
-
         let toastTimer = null;
         function showToast(message) {
             const toast = document.getElementById('toastNotification');
@@ -3883,56 +3894,58 @@
             }, 3400);
         }
 
-        // ============================================================================
-        // 14. GẮN TOÀN BỘ HÀM TƯƠNG TÁC LÊN WINDOW CHO CÁC SỰ KIỆN HTML INLINE
-        // ============================================================================
-        window.switchDoc = switchDoc;
-        window.renderClauses = renderClauses;
-        window.resetFilters = resetFilters;
-        window.openProfileModal = openProfileModal;
-        window.closeProfileModal = closeProfileModal;
-        window.saveUserProfile = saveUserProfile;
-        window.toggleAgree = toggleAgree;
-        window.toggleCommentBox = toggleCommentBox;
-        window.handleCommentTypeChange = handleCommentTypeChange;
-        window.submitComment = submitComment;
-        window.toggleUpvoteProposal = toggleUpvoteProposal;
-        window.openSummaryModal = openSummaryModal;
-        window.closeSummaryModal = closeSummaryModal;
-        window.copySummaryReport = copySummaryReport;
-        window.exportCurrentDocToPDF = exportCurrentDocToPDF;
-        window.exportSummaryToPDF = exportSummaryToPDF;
-        window.openChangelogModal = openChangelogModal;
-        window.closeChangelogModal = closeChangelogModal;
-        window.revertChangelogEntry = revertChangelogEntry;
-        window.handleAdminButtonClick = handleAdminButtonClick;
-        window.closeAdminLoginModal = closeAdminLoginModal;
-        window.verifyAdminPassword = verifyAdminPassword;
-        window.logoutAdmin = logoutAdmin;
-        window.closeAdminDashboard = closeAdminDashboard;
-        window.switchAdminTab = switchAdminTab;
-        window.saveAutoUpdateSettings = saveAutoUpdateSettings;
-        window.runBatchAutoUpdateAll = runBatchAutoUpdateAll;
-        window.adminDeleteComment = adminDeleteComment;
-        window.exportContributorsToCSV = exportContributorsToCSV;
-        window.exportContributorsToPDF = exportContributorsToPDF;
-        window.moveClauseOrder = moveClauseOrder;
-        window.openClauseEditorModal = openClauseEditorModal;
-        window.closeClauseEditorModal = closeClauseEditorModal;
-        window.saveClauseFromEditor = saveClauseFromEditor;
-        window.deleteClause = deleteClause;
-        window.applyProposedTextToClause = applyProposedTextToClause;
-        window.addNewRegulationCategory = addNewRegulationCategory;
-        window.deleteRegulationCategory = deleteRegulationCategory;
-        window.openUploadRegulationModal = openUploadRegulationModal;
-        window.closeUploadRegulationModal = closeUploadRegulationModal;
-        window.toggleUploadTargetMode = toggleUploadTargetMode;
-        window.handleFileDragOver = handleFileDragOver;
-        window.handleFileDragLeave = handleFileDragLeave;
-        window.handleFileDrop = handleFileDrop;
-        window.handleRegulationFileSelect = handleRegulationFileSelect;
-        window.confirmSaveUploadedRegulation = confirmSaveUploadedRegulation;
-        window.closeConfirmModal = closeConfirmModal;
+        // Gắn toàn bộ hàm xử lý lên đối tượng window cho các thuộc tính onclick/onsubmit/onchange
+        function registerGlobalHandlers() {
+            window.switchDoc = switchDoc;
+            window.renderClauses = renderClauses;
+            window.resetFilters = resetFilters;
+            window.openProfileModal = openProfileModal;
+            window.closeProfileModal = closeProfileModal;
+            window.saveUserProfile = saveUserProfile;
+            window.toggleAgree = toggleAgree;
+            window.toggleUpvoteProposal = toggleUpvoteProposal;
+            window.toggleCommentBox = toggleCommentBox;
+            window.handleCommentTypeChange = handleCommentTypeChange;
+            window.submitComment = submitComment;
+            window.openSummaryModal = openSummaryModal;
+            window.closeSummaryModal = closeSummaryModal;
+            window.copySummaryReport = copySummaryReport;
+            window.exportCurrentDocToPDF = exportCurrentDocToPDF;
+            window.exportSummaryToPDF = exportSummaryToPDF;
+            window.openChangelogModal = openChangelogModal;
+            window.closeChangelogModal = closeChangelogModal;
+            window.revertChangelogEntry = revertChangelogEntry;
+            window.handleAdminButtonClick = handleAdminButtonClick;
+            window.closeAdminLoginModal = closeAdminLoginModal;
+            window.verifyAdminPassword = verifyAdminPassword;
+            window.logoutAdmin = logoutAdmin;
+            window.closeAdminDashboard = closeAdminDashboard;
+            window.switchAdminTab = switchAdminTab;
+            window.saveAutoUpdateSettingsFromUI = saveAutoUpdateSettingsFromUI;
+            window.batchAutoApplyAllProposals = batchAutoApplyAllProposals;
+            window.resetDefaultRegulations = resetDefaultRegulations;
+            window.adminDeleteComment = adminDeleteComment;
+            window.exportContributorsToCSV = exportContributorsToCSV;
+            window.exportContributorsToPDF = exportContributorsToPDF;
+            window.moveClauseOrder = moveClauseOrder;
+            window.openClauseEditorModal = openClauseEditorModal;
+            window.closeClauseEditorModal = closeClauseEditorModal;
+            window.saveClauseFromEditor = saveClauseFromEditor;
+            window.deleteClause = deleteClause;
+            window.applyProposedTextToClause = applyProposedTextToClause;
+            window.addNewRegulationCategory = addNewRegulationCategory;
+            window.deleteRegulationCategory = deleteRegulationCategory;
+            window.openUploadRegulationModal = openUploadRegulationModal;
+            window.closeUploadRegulationModal = closeUploadRegulationModal;
+            window.toggleUploadTargetMode = toggleUploadTargetMode;
+            window.handleFileDragOver = handleFileDragOver;
+            window.handleFileDragLeave = handleFileDragLeave;
+            window.handleFileDrop = handleFileDrop;
+            window.handleRegulationFileSelect = handleRegulationFileSelect;
+            window.confirmSaveUploadedRegulation = confirmSaveUploadedRegulation;
+            window.closeConfirmModal = closeConfirmModal;
+        }
+        registerGlobalHandlers();
     </script>
 </body>
 </html>
