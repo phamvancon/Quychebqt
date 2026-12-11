@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tải FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Thư viện đọc file Word (.docx) và PDF (.pdf) trực tiếp trên trình duyệt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -168,9 +171,15 @@
 
             <!-- Thanh chuyển đổi các bộ Quy chế & Bộ lọc -->
             <div class="pb-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <!-- Tabs chuyển văn bản -->
-                <div id="docTabsContainer" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full lg:w-auto overflow-x-auto gap-1">
-                    <!-- Tabs sẽ được render bằng JS -->
+                <!-- Tabs chuyển văn bản & Nút Upload File Quy chế bổ sung -->
+                <div class="flex items-center gap-2 w-full lg:w-auto overflow-x-auto">
+                    <div id="docTabsContainer" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto gap-1 shrink-0 max-w-full">
+                        <!-- Tabs sẽ được render bằng JS -->
+                    </div>
+                    <button onclick="openUploadRegulationModal('new_category')" title="Tải lên file Word/PDF để tạo Danh mục Quy chế bổ sung" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>+ Up file Quy chế</span>
+                    </button>
                 </div>
 
                 <!-- Tìm kiếm & Lọc nhanh -->
@@ -490,6 +499,98 @@
                 <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeClauseEditorModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy bỏ</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Lưu Điều Khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5.5: Upload File Quy Chế Bổ Sung (.docx, .pdf, .txt) -->
+    <div id="uploadRegulationModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+            <div class="p-4 sm:p-5 bg-eco-700 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-arrow-up text-xl text-eco-200"></i>
+                    <div>
+                        <h3 class="font-bold text-base">Tải Lên File Quy Chế Bổ Sung (Word / PDF / TXT)</h3>
+                        <p class="text-xs text-eco-100">Hệ thống tự động bóc tách file thành từng Chương & Điều khoản để lấy ý kiến</p>
+                    </div>
+                </div>
+                <button onclick="closeUploadRegulationModal()" class="text-white/80 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="confirmSaveUploadedRegulation(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Chọn hình thức lưu -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-eco-500 transition">
+                        <input type="radio" name="uploadTargetMode" value="new_category" checked onchange="toggleUploadTargetMode('new_category')" class="mt-0.5 text-eco-600 focus:ring-eco-500">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">Tạo Danh mục Quy chế bổ sung mới</div>
+                            <div class="text-[11px] text-slate-500">Hiển thị thành một Tab quy chế riêng biệt trên thanh công cụ.</div>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-eco-500 transition">
+                        <input type="radio" name="uploadTargetMode" value="append_existing" onchange="toggleUploadTargetMode('append_existing')" class="mt-0.5 text-eco-600 focus:ring-eco-500">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">Bổ sung điều khoản vào Danh mục có sẵn</div>
+                            <div class="text-[11px] text-slate-500">Nối tiếp các điều khoản từ file vào một bộ Quy chế đang mở.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Vùng chọn hoặc kéo thả File -->
+                <div id="fileDropZone" ondragover="handleFileDragOver(event)" ondragleave="handleFileDragLeave(event)" ondrop="handleFileDrop(event)" onclick="document.getElementById('regulationFileInput').click()" class="border-2 border-dashed border-eco-300 hover:border-eco-500 bg-eco-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
+                    <input type="file" id="regulationFileInput" accept=".docx,.pdf,.txt,.md,.html,.htm" onchange="handleRegulationFileSelect(event)" class="hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-eco-100 text-eco-700 flex items-center justify-center mx-auto mb-2.5 text-xl">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div class="text-sm font-bold text-slate-800" id="selectedFileLabel">Bấm để chọn file hoặc kéo thả file vào đây</div>
+                    <p class="text-xs text-slate-500 mt-1">Hỗ trợ định dạng: <strong>.DOCX</strong> (Word), <strong>.PDF</strong>, <strong>.TXT</strong>, <strong>.HTML</strong></p>
+                </div>
+
+                <!-- Thông tin Danh mục mới (Hiện khi chọn Tạo Danh mục mới) -->
+                <div id="uploadNewCategoryFields" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tên ngắn hiển thị trên Tab <span class="text-red-500">*</span></label>
+                            <input type="text" id="uploadCatShortTitle" placeholder="VD: Quy chế Bổ sung 2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-eco-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nhãn phụ (Tag)</label>
+                            <input type="text" id="uploadCatTag" value="QUY CHẾ BỔ SUNG • TẢI TỪ FILE" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-eco-600">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề đầy đủ của Văn bản <span class="text-red-500">*</span></label>
+                        <input type="text" id="uploadCatFullTitle" placeholder="VD: QUY CHẾ BỔ SUNG QUẢN LÝ VẬN HÀNH NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-eco-600">
+                    </div>
+                </div>
+
+                <!-- Chọn Danh mục có sẵn (Hiện khi chọn Bổ sung vào danh mục có sẵn) -->
+                <div id="uploadAppendCategoryFields" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Chọn Danh mục Quy chế cần bổ sung điều khoản <span class="text-red-500">*</span></label>
+                    <select id="uploadTargetDocSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-eco-600"></select>
+                </div>
+
+                <!-- Khung xem trước kết quả bóc tách từ file -->
+                <div id="uploadParsePreviewBox" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-eco-800 uppercase tracking-wider">
+                            <i class="fa-solid fa-list-check mr-1"></i>Xem trước nội dung bóc tách tự động (<span id="parsedClausesCount">0</span> điều khoản)
+                        </span>
+                        <span id="parsedFileBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold"></span>
+                    </div>
+                    <div id="parsedClausesPreviewList" class="max-h-56 overflow-y-auto space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <!-- Render preview bằng JS -->
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeUploadRegulationModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy bỏ</button>
+                    <button type="submit" id="confirmUploadSubmitBtn" disabled class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-eco-600 hover:bg-eco-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition">
+                        <i class="fa-solid fa-check mr-1"></i>Lưu & Công bố Quy chế
+                    </button>
                 </div>
             </form>
         </div>
@@ -3169,34 +3270,50 @@
                 if (!document.getElementById('adminDashboardModal').classList.contains('hidden') && currentAdminSubTab === 'autoupdate') {
                     renderAdminAutoUpdateTab();
                 }
-                showToast('Đã áp dụng đề xuất và cập nhật phiên bản Quy chế!');
+                showToast('Đã áp dụng đề xuất vào Quy chế và ghi nhận lịch sử!');
             } else {
-                showToast('Đề xuất này đã được áp dụng trước đó.');
+                showToast('Đề xuất này đã được áp dụng trước đó hoặc thiếu nội dung.');
             }
         }
 
-        // --- TAB 4 ADMIN: QUẢN LÝ DANH MỤC (THÊM / BỚT BỘ QUY CHẾ) ---
+        // --- TAB 4 ADMIN: QUẢN LÝ DANH MỤC (THÊM / BỚT BỘ QUY CHẾ & UP FILE) ---
         function renderAdminCategoriesTab() {
             const body = document.getElementById('adminTabBody');
+            if (!body) return;
             const docKeys = Object.keys(REGULATIONS_DATA);
 
             body.innerHTML = `
                 <div class="space-y-5">
+                    <!-- Banner tải file Quy chế bổ sung nhanh -->
+                    <div class="bg-eco-50/80 p-4 rounded-xl border border-eco-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-file-arrow-up text-eco-600"></i>
+                                Nhập Danh mục Quy chế bổ sung từ File (Word / PDF / TXT)
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-0.5">Tự động bóc tách Chương và Điều khoản từ file dự thảo để cư dân biểu quyết và góp ý ngay.</p>
+                        </div>
+                        <button type="button" onclick="openUploadRegulationModal('new_category')" class="px-4 py-2 rounded-xl bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Tải lên File Quy chế
+                        </button>
+                    </div>
+
+                    <!-- Form tạo danh mục quy chế thủ công -->
                     <form onsubmit="addNewRegulationCategory(event)" class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-3">
-                        <h4 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-folder-plus text-amber-600 mr-1.5"></i>Thêm Danh mục / Dự thảo Quy chế mới</h4>
+                        <h4 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-folder-plus text-amber-600 mr-1.5"></i>Hoặc tạo Danh mục Quy chế trống thủ công</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên ngắn hiển thị trên Tab <span class="text-red-500">*</span></label>
-                                <input type="text" id="newCatShortTitle" required placeholder="VD: Nội quy Nhà chung cư" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
+                                <input type="text" id="newCatShortTitle" required placeholder="VD: Nội quy Nhà chung cư" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nhãn phụ (Tag)</label>
-                                <input type="text" id="newCatTag" placeholder="VD: NỘI QUY VẬN HÀNH • AN NINH • PCCC" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
+                                <input type="text" id="newCatTag" placeholder="VD: NỘI QUY VẬN HÀNH • AN NINH • PCCC" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề đầy đủ của Văn bản <span class="text-red-500">*</span></label>
-                            <input type="text" id="newCatFullTitle" required placeholder="VD: NỘI QUY QUẢN LÝ, SỬ DỤNG NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none">
+                            <input type="text" id="newCatFullTitle" required placeholder="VD: NỘI QUY QUẢN LÝ, SỬ DỤNG NHÀ CHUNG CƯ ECOHOME NHƠN BÌNH" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
                         </div>
                         <div class="flex justify-end">
                             <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition">
@@ -3205,23 +3322,30 @@
                         </div>
                     </form>
 
+                    <!-- Danh sách các danh mục hiện có -->
                     <div class="space-y-2.5">
                         <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Các Danh mục Quy chế đang mở lấy ý kiến (${docKeys.length})</h4>
                         ${docKeys.map((key, idx) => {
                             const doc = REGULATIONS_DATA[key];
                             return `
                                 <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div>
-                                        <div class="text-[11px] font-bold text-eco-700">${escapeHTML(doc.tag)} • v${doc.version || '1.0'}</div>
-                                        <div class="font-bold text-sm text-slate-900">${idx + 1}. ${escapeHTML(doc.title)}</div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[11px] font-bold text-eco-700">${escapeHTML(doc.tag)}</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">v${escapeHTML(doc.version || '1.0')}</span>
+                                        </div>
+                                        <div class="font-bold text-sm text-slate-900 mt-0.5">${idx + 1}. ${escapeHTML(doc.title)}</div>
                                         <div class="text-xs text-slate-500 mt-0.5">Số lượng điều khoản: <strong>${doc.clauses.length}</strong></div>
                                     </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <button onclick="switchDoc('${key}'); closeAdminDashboard();" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                                        <button type="button" onclick="openUploadRegulationModal('append_existing', '${key}')" class="px-3 py-1.5 rounded-lg bg-eco-50 hover:bg-eco-100 text-eco-700 border border-eco-200 text-xs font-bold">
+                                            <i class="fa-solid fa-file-import mr-1"></i>Up file bổ sung
+                                        </button>
+                                        <button type="button" onclick="switchDoc('${key}'); closeAdminDashboard();" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
                                             Mở xem
                                         </button>
                                         ${docKeys.length > 1 ? `
-                                            <button onclick="deleteRegulationCategory('${key}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
+                                            <button type="button" onclick="deleteRegulationCategory('${key}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
                                                 Xóa danh mục
                                             </button>
                                         ` : ''}
@@ -3276,8 +3400,8 @@
             }
             const title = REGULATIONS_DATA[docKey].title;
             const confirmed = await openConfirmModal(
-                'Xác nhận xóa Danh mục',
-                `Bạn có chắc chắn muốn xóa toàn bộ danh mục "${title}" không? Thao tác này không thể khôi phục.`,
+                'Xác nhận xóa Danh mục Quy chế',
+                `Bạn có chắc chắn muốn xóa toàn bộ danh mục "${title}" không? Thao tác này không thể hoàn tác.`,
                 'Xóa danh mục'
             );
             if (!confirmed) return;
@@ -3294,13 +3418,414 @@
             if (currentAuthUser) {
                 try {
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ecohome_regulations', docKey));
-                } catch (e) { console.error(e); }
+                } catch (e) {
+                    console.error(e);
+                }
             }
             showToast(`Đã xóa danh mục "${title}"`);
         }
 
         // ============================================================================
-        // 12. HỘP THOẠI XÁC NHẬN & TIỆN ÍCH HỖ TRỢ
+        // 12. DANH MỤC QUY CHẾ BỔ SUNG & TẢI FILE (.DOCX, .PDF, .TXT, .HTML)
+        // ============================================================================
+        let parsedUploadState = {
+            fileName: '',
+            fileExt: '',
+            clauses: []
+        };
+
+        function openUploadRegulationModal(defaultMode = 'new_category', preselectDocKey = '') {
+            parsedUploadState = { fileName: '', fileExt: '', clauses: [] };
+
+            const fileInput = document.getElementById('regulationFileInput');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('selectedFileLabel').textContent = 'Bấm để chọn file hoặc kéo thả file vào đây';
+            document.getElementById('uploadCatShortTitle').value = '';
+            document.getElementById('uploadCatTag').value = 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
+            document.getElementById('uploadCatFullTitle').value = '';
+            document.getElementById('uploadParsePreviewBox').classList.add('hidden');
+            document.getElementById('parsedClausesPreviewList').innerHTML = '';
+            document.getElementById('confirmUploadSubmitBtn').disabled = true;
+
+            const selectEl = document.getElementById('uploadTargetDocSelect');
+            const targetKey = preselectDocKey || currentDocId;
+            selectEl.innerHTML = Object.keys(REGULATIONS_DATA).map(k =>
+                `<option value="${k}" ${k === targetKey ? 'selected' : ''}>${escapeHTML(REGULATIONS_DATA[k].title)}</option>`
+            ).join('');
+
+            const radio = document.querySelector(`input[name="uploadTargetMode"][value="${defaultMode}"]`);
+            if (radio) radio.checked = true;
+            toggleUploadTargetMode(defaultMode);
+
+            document.getElementById('uploadRegulationModal').classList.remove('hidden');
+        }
+
+        function closeUploadRegulationModal() {
+            document.getElementById('uploadRegulationModal').classList.add('hidden');
+        }
+
+        function toggleUploadTargetMode(mode) {
+            const newFields = document.getElementById('uploadNewCategoryFields');
+            const appendFields = document.getElementById('uploadAppendCategoryFields');
+            if (mode === 'append_existing') {
+                newFields.classList.add('hidden');
+                appendFields.classList.remove('hidden');
+            } else {
+                newFields.classList.remove('hidden');
+                appendFields.classList.add('hidden');
+            }
+        }
+
+        function handleFileDragOver(event) {
+            event.preventDefault();
+            const zone = document.getElementById('fileDropZone');
+            if (zone) zone.classList.add('border-eco-600', 'bg-eco-100/60');
+        }
+
+        function handleFileDragLeave(event) {
+            event.preventDefault();
+            const zone = document.getElementById('fileDropZone');
+            if (zone) zone.classList.remove('border-eco-600', 'bg-eco-100/60');
+        }
+
+        function handleFileDrop(event) {
+            event.preventDefault();
+            handleFileDragLeave(event);
+            const files = event.dataTransfer?.files;
+            if (files && files.length > 0) {
+                processUploadedRegulationFile(files[0]);
+            }
+        }
+
+        function handleRegulationFileSelect(event) {
+            const files = event.target?.files;
+            if (files && files.length > 0) {
+                processUploadedRegulationFile(files[0]);
+            }
+        }
+
+        async function processUploadedRegulationFile(file) {
+            const fileName = file.name || 'Tai_lieu_quy_che.txt';
+            const ext = fileName.split('.').pop().toLowerCase();
+            const labelEl = document.getElementById('selectedFileLabel');
+            labelEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-eco-600 mr-1.5"></i>Đang đọc và phân tích file "${escapeHTML(fileName)}"...`;
+
+            try {
+                let rawText = '';
+
+                if (ext === 'docx') {
+                    if (typeof window.mammoth === 'undefined') {
+                        throw new Error('Thư viện đọc file Word (.docx) chưa sẵn sàng. Vui lòng thử lại sau giây lát.');
+                    }
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await window.mammoth.extractRawText({ arrayBuffer });
+                    rawText = result.value || '';
+                } else if (ext === 'pdf') {
+                    if (typeof window.pdfjsLib === 'undefined') {
+                        throw new Error('Thư viện đọc file PDF chưa sẵn sàng. Vui lòng thử lại sau giây lát.');
+                    }
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const pageTexts = [];
+                    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+                        const page = await pdfDoc.getPage(pageNum);
+                        const content = await page.getTextContent();
+                        const lines = [];
+                        let lastY = null;
+                        let currentLine = '';
+                        content.items.forEach(item => {
+                            const y = item.transform ? item.transform[5] : null;
+                            if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                                if (currentLine.trim()) lines.push(currentLine.trim());
+                                currentLine = item.str;
+                            } else {
+                                currentLine += (currentLine && !currentLine.endsWith(' ') ? ' ' : '') + item.str;
+                            }
+                            lastY = y;
+                        });
+                        if (currentLine.trim()) lines.push(currentLine.trim());
+                        pageTexts.push(lines.join('\n'));
+                    }
+                    rawText = pageTexts.join('\n\n');
+                } else if (ext === 'html' || ext === 'htm') {
+                    const htmlText = await file.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlText, 'text/html');
+                    rawText = doc.body ? (doc.body.innerText || doc.body.textContent || '') : htmlText;
+                } else {
+                    rawText = await file.text();
+                }
+
+                if (!rawText || !rawText.trim()) {
+                    throw new Error('File không có nội dung văn bản hoặc là file ảnh scan chưa nhận diện chữ.');
+                }
+
+                const extractedClauses = parseDocumentTextToClauses(rawText, fileName);
+                parsedUploadState = {
+                    fileName,
+                    fileExt: ext.toUpperCase(),
+                    clauses: extractedClauses
+                };
+
+                // Tự động điền tên danh mục từ tên file nếu người dùng chưa nhập
+                const cleanBaseName = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+                const shortInput = document.getElementById('uploadCatShortTitle');
+                const fullInput = document.getElementById('uploadCatFullTitle');
+                if (!shortInput.value.trim()) {
+                    shortInput.value = cleanBaseName.length > 32 ? cleanBaseName.substring(0, 32) : cleanBaseName;
+                }
+                if (!fullInput.value.trim()) {
+                    fullInput.value = cleanBaseName.toUpperCase();
+                }
+
+                labelEl.innerHTML = `<i class="fa-solid fa-file-circle-check text-eco-600 mr-1.5"></i>Đã chọn: <strong>${escapeHTML(fileName)}</strong> (${extractedClauses.length} điều khoản)`;
+                document.getElementById('parsedClausesCount').textContent = extractedClauses.length;
+                document.getElementById('parsedFileBadge').textContent = `Định dạng .${ext.toUpperCase()}`;
+
+                const previewList = document.getElementById('parsedClausesPreviewList');
+                previewList.innerHTML = extractedClauses.map(c => `
+                    <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHTML(c.chapter)}</div>
+                        <div class="font-bold text-slate-900">${escapeHTML(c.code)}: ${escapeHTML(c.title)}</div>
+                        <div class="text-slate-600 line-clamp-2">${c.content.replace(/<[^>]+>/g, ' ').trim()}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('uploadParsePreviewBox').classList.remove('hidden');
+                document.getElementById('confirmUploadSubmitBtn').disabled = false;
+                showToast(`Đã bóc tách thành công ${extractedClauses.length} điều khoản từ file!`);
+            } catch (err) {
+                console.error('Lỗi đọc file quy chế:', err);
+                labelEl.innerHTML = `<span class="text-red-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${escapeHTML(err.message || 'Không thể đọc file này')}</span>`;
+                document.getElementById('confirmUploadSubmitBtn').disabled = true;
+                showToast(err.message || 'Lỗi khi đọc file tải lên!');
+            }
+        }
+
+        function parseDocumentTextToClauses(rawText, fileName) {
+            const lines = rawText
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l.length > 0);
+
+            const chapterRegex = /^(CHƯƠNG\s+[IVXLCDM0-9]+|PHẦN\s+[IVXLCDM0-9]+)\s*[:.\-–]?\s*(.*)$/i;
+            const articleRegex = /^(Điều\s+\d+[a-zA-Z]?|Mục\s+\d+|Căn\s+cứ)\s*[:.\-–]?\s*(.*)$/i;
+
+            let currentChapter = 'CHƯƠNG I: QUY ĐỊNH BỔ SUNG';
+            const parsed = [];
+            let currentArticle = null;
+
+            const flushArticle = () => {
+                if (!currentArticle) return;
+                const bodyHtml = formatLinesToClauseHTML(currentArticle.bodyLines);
+                parsed.push({
+                    id: `up_${Date.now()}_${parsed.length + 1}_${Math.floor(Math.random() * 1000)}`,
+                    chapter: currentArticle.chapter,
+                    code: currentArticle.code,
+                    title: currentArticle.title || 'Nội dung quy định',
+                    content: bodyHtml || '<p>(Nội dung đang cập nhật)</p>'
+                });
+                currentArticle = null;
+            };
+
+            lines.forEach((line, index) => {
+                // Bỏ qua tiêu ngữ quốc hiệu ở đầu văn bản nếu chưa vào Chương/Điều
+                if (!currentArticle && parsed.length === 0 && index < 6) {
+                    if (/^(CỘNG HÒA XÃ HỘI|Độc lập\s*[–-]\s*Tự do|BAN QUẢN TRỊ|CHUNG CƯ ECOHOME)/i.test(line)) {
+                        return;
+                    }
+                }
+
+                const chapMatch = line.match(chapterRegex);
+                if (chapMatch && line.length < 160) {
+                    flushArticle();
+                    const chapPrefix = chapMatch[1].toUpperCase();
+                    const chapRest = (chapMatch[2] || '').trim().toUpperCase();
+                    currentChapter = chapRest ? `${chapPrefix}: ${chapRest}` : chapPrefix;
+                    return;
+                }
+
+                const artMatch = line.match(articleRegex);
+                if (artMatch && line.length < 220) {
+                    flushArticle();
+                    const rawCode = artMatch[1].trim();
+                    const formattedCode = rawCode.charAt(0).toUpperCase() + rawCode.slice(1);
+                    const restTitle = (artMatch[2] || '').trim();
+                    currentArticle = {
+                        chapter: currentChapter,
+                        code: formattedCode,
+                        title: restTitle || `Nội dung ${formattedCode}`,
+                        bodyLines: []
+                    };
+                    return;
+                }
+
+                if (currentArticle) {
+                    currentArticle.bodyLines.push(line);
+                } else {
+                    // Nếu văn bản không có từ khóa "Điều X", gom các đoạn văn thành từng Điều tự động
+                    if (parsed.length === 0) {
+                        currentArticle = {
+                            chapter: currentChapter,
+                            code: 'Điều 1',
+                            title: fileName.replace(/\.[^/.]+$/, ''),
+                            bodyLines: [line]
+                        };
+                    }
+                }
+            });
+
+            flushArticle();
+
+            // Nếu toàn bộ file chỉ gom thành 1 điều rất dài (> 8 dòng), tự động chia nhỏ thành các Điều để dễ góp ý
+            if (parsed.length === 1 && lines.length > 8) {
+                const chunks = [];
+                const chunkSize = 5;
+                for (let i = 0; i < lines.length; i += chunkSize) {
+                    const slice = lines.slice(i, i + chunkSize);
+                    const artNum = chunks.length + 1;
+                    chunks.push({
+                        id: `up_${Date.now()}_${artNum}_${Math.floor(Math.random() * 1000)}`,
+                        chapter: 'CHƯƠNG I: NỘI DUNG QUY CHẾ BỔ SUNG',
+                        code: `Điều ${artNum}`,
+                        title: slice[0].length <= 90 ? slice[0] : `Nội dung mục ${artNum}`,
+                        content: formatLinesToClauseHTML(slice)
+                    });
+                }
+                return chunks;
+            }
+
+            return parsed;
+        }
+
+        function formatLinesToClauseHTML(lines) {
+            if (!Array.isArray(lines) || lines.length === 0) return '';
+            let html = '';
+            let inList = false;
+
+            lines.forEach(line => {
+                const isBullet = /^([-•+*]|\d+\.\d+\.?|[a-zđ]\)|[a-zđ]\.)\s+/i.test(line);
+                if (isBullet) {
+                    if (!inList) {
+                        html += '<ul>';
+                        inList = true;
+                    }
+                    const cleaned = line.replace(/^([-•+*])\s+/, '');
+                    html += `<li>${escapeHTML(cleaned)}</li>`;
+                } else {
+                    if (inList) {
+                        html += '</ul>';
+                        inList = false;
+                    }
+                    html += `<p>${escapeHTML(line)}</p>`;
+                }
+            });
+
+            if (inList) html += '</ul>';
+            return html;
+        }
+
+        function confirmSaveUploadedRegulation(event) {
+            event.preventDefault();
+            if (!parsedUploadState.clauses || parsedUploadState.clauses.length === 0) {
+                showToast('Vui lòng chọn file hợp lệ trước khi lưu!');
+                return;
+            }
+
+            const modeRadio = document.querySelector('input[name="uploadTargetMode"]:checked');
+            const mode = modeRadio ? modeRadio.value : 'new_category';
+            const nowStr = formatNowVietnam();
+
+            if (mode === 'append_existing') {
+                const targetDocKey = document.getElementById('uploadTargetDocSelect').value;
+                const targetDoc = REGULATIONS_DATA[targetDocKey];
+                if (!targetDoc) return;
+
+                const existingStats = computeDocStats(targetDoc);
+                let nextArticleIndex = existingStats.articles + 1;
+
+                const appendedClauses = parsedUploadState.clauses.map(c => {
+                    const updatedCode = c.code.toLowerCase().startsWith('điều')
+                        ? `Điều ${nextArticleIndex++}`
+                        : c.code;
+                    return {
+                        ...c,
+                        code: updatedCode,
+                        autoUpdated: true,
+                        content: `${c.content}<div class="auto-updated-highlight"><p><strong>[Bổ sung từ file "${escapeHTML(parsedUploadState.fileName)}" – ${nowStr}]</strong></p></div>`
+                    };
+                });
+
+                targetDoc.clauses = targetDoc.clauses.concat(appendedClauses);
+                bumpDocumentVersion(targetDoc);
+
+                const logEntry = {
+                    id: 'log_file_' + Date.now(),
+                    createdAtMs: Date.now(),
+                    timestamp: nowStr,
+                    docId: targetDocKey,
+                    docTitle: targetDoc.shortTabTitle || targetDoc.title,
+                    actionType: 'add_clause',
+                    targetClauseId: appendedClauses[0].id,
+                    sourceClauseId: null,
+                    commentId: null,
+                    clauseCode: `${appendedClauses.length} điều khoản mới`,
+                    clauseTitle: `Tải bổ sung từ file ${parsedUploadState.fileName}`,
+                    author: currentUser.name ? `${currentUser.name} (${currentUser.role})` : 'Quản trị viên BQT',
+                    triggerSource: 'admin_manual',
+                    addedText: `Bổ sung ${appendedClauses.length} điều khoản từ tệp ${parsedUploadState.fileName}`,
+                    previousContent: null,
+                    reverted: false
+                };
+                autoUpdateChangelog.unshift(logEntry);
+
+                closeUploadRegulationModal();
+                updateChangelogBadge();
+                persistRegulationDoc(targetDocKey);
+                persistChangelogEntry(logEntry);
+                switchDoc(targetDocKey);
+
+                if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
+                    switchAdminTab(currentAdminSubTab);
+                }
+                showToast(`Đã bổ sung ${appendedClauses.length} điều khoản từ file vào "${targetDoc.shortTabTitle || targetDoc.title}"!`);
+            } else {
+                const shortTitle = document.getElementById('uploadCatShortTitle').value.trim();
+                const tag = document.getElementById('uploadCatTag').value.trim() || 'QUY CHẾ BỔ SUNG • TẢI TỪ FILE';
+                const fullTitle = document.getElementById('uploadCatFullTitle').value.trim();
+
+                if (!shortTitle || !fullTitle) {
+                    showToast('Vui lòng nhập Tên ngắn hiển thị trên Tab và Tiêu đề đầy đủ của văn bản!');
+                    return;
+                }
+
+                const newKey = 'cat_file_' + Date.now();
+                REGULATIONS_DATA[newKey] = {
+                    id: newKey,
+                    order: Object.keys(REGULATIONS_DATA).length + 1,
+                    version: '1.0',
+                    shortTabTitle: shortTitle,
+                    tag: tag,
+                    title: fullTitle,
+                    subtitle: `Quy chế bổ sung tải lên từ tệp "${parsedUploadState.fileName}" ngày ${nowStr}.`,
+                    clauses: parsedUploadState.clauses
+                };
+
+                closeUploadRegulationModal();
+                renderDocTabs();
+                persistRegulationDoc(newKey);
+                switchDoc(newKey);
+
+                if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
+                    switchAdminTab(currentAdminSubTab);
+                }
+                showToast(`Đã công bố Danh mục Quy chế bổ sung "${shortTitle}" (${parsedUploadState.clauses.length} điều)!`);
+            }
+        }
+
+        // ============================================================================
+        // 13. HỘP THOẠI XÁC NHẬN (THAY THẾ CONFIRM()) & TIỆN ÍCH CHUNG
         // ============================================================================
         function openConfirmModal(title, message, confirmBtnText = 'Xác nhận') {
             return new Promise((resolve) => {
@@ -3314,15 +3839,11 @@
 
         function closeConfirmModal(result) {
             document.getElementById('confirmModal').classList.add('hidden');
-            if (confirmResolveCallback) {
-                confirmResolveCallback(result);
+            if (typeof confirmResolveCallback === 'function') {
+                const cb = confirmResolveCallback;
                 confirmResolveCallback = null;
+                cb(Boolean(result));
             }
-        }
-
-        function formatNowVietnam() {
-            const now = new Date();
-            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} - ${now.toLocaleDateString('vi-VN')}`;
         }
 
         function getRoleBadgeColor(role) {
@@ -3333,13 +3854,20 @@
         }
 
         function escapeHTML(str) {
-            if (!str) return '';
+            if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        function formatNowVietnam() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm} - ${now.toLocaleDateString('vi-VN')}`;
         }
 
         let toastTimer = null;
@@ -3355,7 +3883,9 @@
             }, 3400);
         }
 
-        // Gắn các hàm vào window để HTML inline events gọi trực tiếp
+        // ============================================================================
+        // 14. GẮN TOÀN BỘ HÀM TƯƠNG TÁC LÊN WINDOW CHO CÁC SỰ KIỆN HTML INLINE
+        // ============================================================================
         window.switchDoc = switchDoc;
         window.renderClauses = renderClauses;
         window.resetFilters = resetFilters;
@@ -3363,10 +3893,10 @@
         window.closeProfileModal = closeProfileModal;
         window.saveUserProfile = saveUserProfile;
         window.toggleAgree = toggleAgree;
-        window.toggleUpvoteProposal = toggleUpvoteProposal;
         window.toggleCommentBox = toggleCommentBox;
         window.handleCommentTypeChange = handleCommentTypeChange;
         window.submitComment = submitComment;
+        window.toggleUpvoteProposal = toggleUpvoteProposal;
         window.openSummaryModal = openSummaryModal;
         window.closeSummaryModal = closeSummaryModal;
         window.copySummaryReport = copySummaryReport;
@@ -3394,6 +3924,14 @@
         window.applyProposedTextToClause = applyProposedTextToClause;
         window.addNewRegulationCategory = addNewRegulationCategory;
         window.deleteRegulationCategory = deleteRegulationCategory;
+        window.openUploadRegulationModal = openUploadRegulationModal;
+        window.closeUploadRegulationModal = closeUploadRegulationModal;
+        window.toggleUploadTargetMode = toggleUploadTargetMode;
+        window.handleFileDragOver = handleFileDragOver;
+        window.handleFileDragLeave = handleFileDragLeave;
+        window.handleFileDrop = handleFileDrop;
+        window.handleRegulationFileSelect = handleRegulationFileSelect;
+        window.confirmSaveUploadedRegulation = confirmSaveUploadedRegulation;
         window.closeConfirmModal = closeConfirmModal;
     </script>
 </body>
